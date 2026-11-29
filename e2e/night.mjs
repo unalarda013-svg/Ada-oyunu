@@ -1,5 +1,5 @@
 // Gece testi: canavar doğuyor mu, öldürülünce ganimet sistemi çalışıyor mu, toplama çalışıyor mu?
-import { openGame } from './smoke.mjs';
+import { openGame, placeNear } from './smoke.mjs';
 const { page, errors, close } = await openGame('?hizli');
 const fail = [];
 // toplama: en yakın ağacın yanına ışınla ve bekle
@@ -8,7 +8,7 @@ await page.waitForFunction(b => window.__ada.state.inv.odun > b, before, { timeo
 const after = await page.evaluate(() => window.__ada.state.inv.odun);
 if (!(after > before)) fail.push(`toplama çalışmadı (${before} → ${after})`);
 // meşale
-await page.keyboard.press('t'); await page.waitForTimeout(200);
+await page.keyboard.press('t'); await page.waitForTimeout(200); await placeNear(page);
 if (!(await page.evaluate(() => window.__ada.state.torches.length))) fail.push('meşale dikilmedi');
 // geceye sar
 await page.evaluate(() => { const c = { day: 60, dusk: 10, night: 45 }; window.__ada.state.time = c.day + c.dusk + 1; });

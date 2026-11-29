@@ -18,6 +18,21 @@ export async function startServer() {
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   return { srv, url: `http://127.0.0.1:${srv.address().port}/` };
 }
+// Yerleştirme modu açıkken oyuncunun yakınında geçerli bir yer bulup fareyle tıklar. Başarılıysa true.
+export async function placeNear(page) {
+  const pt = await page.evaluate(async () => {
+    const { checkPlacement } = await import('/src/logic/placement.js'); const s = window.__ada.scene, c = s.cameras.main, T = 48, p = s.player;
+    for (const [dx, dy] of [[-2, 0], [0, 2], [2, 0], [0, -2], [-2, 2], [2, 2], [-3, 0], [0, 3]]) {
+      const x = (Math.floor((p.x + dx * T) / T) + 0.5) * T, y = (Math.floor((p.y + dy * T) / T) + 0.5) * T + T * 0.3;
+      if (checkPlacement({ x, y }, { walkable: (a, b) => s.world.isWalkable(a, b), obstacles: s.obstacles(), player: p, tile: T }).ok)
+        return { x: (p.x + dx * T - c.worldView.x) * c.zoom, y: (p.y + dy * T - c.worldView.y) * c.zoom };
+    }
+    return null;
+  });
+  if (!pt) return false;
+  await page.mouse.move(pt.x, pt.y); await page.waitForTimeout(100); await page.mouse.click(pt.x, pt.y); await page.waitForTimeout(200);
+  return true;
+}
 export async function openGame(query = '?hizli') {
   const { srv, url } = await startServer();
   const browser = await chromium.launch();

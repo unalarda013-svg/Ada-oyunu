@@ -1,5 +1,5 @@
 // İlk dakikalar: topla → tezgâh → meşale → geceyi atlat → toprak yükselt. Ulaşılan hedefleri yazdırır.
-import { openGame } from './smoke.mjs';
+import { openGame, placeNear } from './smoke.mjs';
 const { page, errors, close } = await openGame('?hizli');
 const fail = [];
 const S = () => page.evaluate(() => ({ inv: { ...window.__ada.state.inv }, done: [...window.__ada.state.goalsDone], lv: window.__ada.state.level, nights: window.__ada.state.nightsSurvived }));
@@ -15,8 +15,8 @@ await harvest('tree', () => window.__ada.state.inv.odun >= 14);
 await harvest('crystal', () => window.__ada.state.inv.gem >= 4);
 await page.keyboard.press('c'); await page.waitForTimeout(150);
 await page.click('[data-act=craft][data-v=tezgah]').catch(() => fail.push('tezgâh düğmesi yok'));
-await page.waitForTimeout(300);
-await page.keyboard.press('t'); await page.waitForTimeout(200);
+await page.waitForTimeout(300); if (!(await placeNear(page))) fail.push('tezgâh yeri bulunamadı');
+await page.keyboard.press('t'); await page.waitForTimeout(200); await placeNear(page);
 await page.keyboard.press('Space'); await page.waitForTimeout(300);
 // gece: başına sar, biraz bekle, sabaha sar
 await page.evaluate(() => { window.__ada.state.time = 71; });

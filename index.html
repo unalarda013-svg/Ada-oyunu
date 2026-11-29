@@ -28,17 +28,17 @@ html,body{height:100%;margin:0;background:#1b1430;overflow:hidden}
 #clock{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap}
 #clock .dial{width:120px;height:10px;border-radius:3px;background:linear-gradient(90deg,#ffd76a 0 63%,#ff9a5a 63% 68%,#3a3a8a 68% 100%);position:relative;border:2px solid #0008}
 #clock .dial i{position:absolute;top:-5px;width:4px;height:16px;background:#fff;border-radius:2px;box-shadow:0 0 4px #000}
-#goals{position:absolute;top:10px;right:12px;min-width:210px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+#invbtn{position:absolute;top:10px;right:12px;pointer-events:auto;cursor:pointer;font:700 15px var(--font);color:var(--paper);display:flex;gap:8px;align-items:center}
+#invbtn:hover{border-color:var(--gold)}
+#invbtn kbd{color:var(--gold);font-size:16px}
+#goals{position:absolute;top:58px;right:12px;min-width:210px;display:flex;flex-direction:column;gap:4px;font-size:14px}
 #goals h4{margin:0;font-size:12px;letter-spacing:.1em;color:var(--gold)}
 #goals .g{display:flex;gap:6px;align-items:center}
 #goals .g::before{content:"";width:10px;height:10px;border:2px solid var(--paper);border-radius:2px;flex:none}
 #goals .g.done{color:var(--xp);animation:pop .6s} #goals .g.done::before{background:var(--xp);border-color:var(--xp)}
 @keyframes pop{30%{transform:scale(1.15)}}
 #banner{position:absolute;top:20%;left:50%;transform:translateX(-50%);font:700 28px var(--font);text-shadow:0 3px 0 #000a;white-space:nowrap;opacity:0;transition:opacity .4s}
-#tut{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);max-width:70vw;text-align:center;font-size:15px}
-#tut[hidden]{display:none}
-#keys{position:absolute;left:12px;bottom:12px;font-size:12px;opacity:.75}
-#mute{position:absolute;right:12px;bottom:12px;pointer-events:auto;cursor:pointer;font:600 14px var(--font);color:var(--paper)}
+#goals .g.now{color:var(--gold)} #goals .g.now::before{border-color:var(--gold)}
 #prompt{position:absolute;left:50%;top:62%;transform:translateX(-50%);font-size:15px;white-space:nowrap}
 #prompt[hidden]{display:none}
 /* paneller */
@@ -57,8 +57,20 @@ html,body{height:100%;margin:0;background:#1b1430;overflow:hidden}
 .btn:disabled{filter:grayscale(1);opacity:.5;cursor:not-allowed}
 .btn.alt{background:#2d2350;color:var(--paper);border-color:var(--line);box-shadow:0 3px 0 #0008}
 .r-c{color:var(--c)}.r-r{color:var(--r)}.r-e{color:var(--e)}.r-l{color:var(--l)}
-.eq{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
-.slot{border:2px dashed var(--line);border-radius:6px;padding:8px;min-height:64px;font-size:13px}
+.bagwrap{display:grid;grid-template-columns:230px 1fr;gap:16px}
+.eqp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;align-content:start}
+.slot{border:2px dashed var(--line);border-radius:6px;padding:6px;min-height:58px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;background:none;color:var(--paper);font-family:var(--font)}
+.slot img{width:32px;height:32px;image-rendering:pixelated}
+.slot.empty img{opacity:.25}.slot.full{border-style:solid;cursor:pointer}
+.power{grid-column:1/-1;font-size:13px;color:var(--gold);text-align:center;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.cell{aspect-ratio:1;background:#251c44;border:2px solid var(--line);border-radius:5px;position:relative;display:grid;place-items:center;padding:0;font-family:var(--font);color:var(--paper)}
+.cell img{width:70%;height:70%;image-rendering:pixelated}
+.cell b{position:absolute;right:3px;bottom:1px;font-size:12px;text-shadow:0 1px 0 #000}
+.cell.it{cursor:pointer}.cell.it.c{border-color:var(--c)}.cell.it.r{border-color:var(--r)}.cell.it.e{border-color:var(--e)}.cell.it.l{border-color:var(--l)}
+.cell .kur{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);font-size:11px;padding:1px 5px}
+.detail{margin-top:10px;min-height:44px;font-size:13px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs .btn.on{outline:2px solid var(--gold)}
 .stat{font-size:12px;opacity:.85}
 .tree{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .col h3{margin:0 0 6px;font:700 16px var(--font);color:var(--gem)}
@@ -79,12 +91,10 @@ kbd{background:#2d2350;border:1px solid var(--line);border-radius:3px;padding:0 
     <div class="inv" id="inv"></div>
   </div>
   <div id="clock" class="box"><span id="ci">☀</span><div class="dial"><i id="cd"></i></div><span id="ct">Gündüz</span></div>
+  <button id="invbtn" class="box"><kbd>I</kbd> Envanter</button>
   <div id="goals" class="box"><h4>HEDEFLER</h4><div id="glist"></div></div>
   <div id="banner"></div>
   <div id="prompt" class="box" hidden></div>
-  <div id="tut" class="box" hidden></div>
-  <div id="keys"><kbd>C</kbd> üretim · <kbd>I</kbd> çanta · <kbd>K</kbd> yetenek · <kbd>T</kbd> meşale · <kbd>Boşluk</kbd> yuvarlan · <kbd>Esc</kbd> menü</div>
-  <button id="mute" class="box">♪ Ses: açık (M)</button>
   <div id="panel" hidden></div>
 </div>
 <script src="vendor/phaser-3.80.1.min.js"></script>

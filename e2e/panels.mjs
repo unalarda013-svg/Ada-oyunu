@@ -3,7 +3,7 @@ import { openGame } from './smoke.mjs';
 const { page, errors, close } = await openGame('?hizli');
 const fail = [];
 const panelOpen = () => page.evaluate(() => !document.getElementById('panel').hidden);
-for (const [key, word] of [['c', 'Üretim'], ['i', 'Çanta'], ['k', 'Yetenek']]) {
+for (const [key, word] of [['c', 'Üretim'], ['i', 'Envanter'], ['k', 'Yetenek']]) {
   await page.keyboard.press(key); await page.waitForTimeout(150);
   const txt = await page.evaluate(() => document.getElementById('panel').textContent);
   if (!(await panelOpen()) || !txt.includes(word)) fail.push(`${key} paneli açılmadı`);
@@ -14,13 +14,15 @@ for (const [key, word] of [['c', 'Üretim'], ['i', 'Çanta'], ['k', 'Yetenek']])
 await page.evaluate(() => { window.__ada.state.inv.odun = 20; });
 await page.keyboard.press('c'); await page.waitForTimeout(150);
 await page.click('[data-act=craft][data-v=tezgah]');
-await page.waitForTimeout(300);
+await page.waitForTimeout(200);
+const tp = await page.evaluate(() => { const s = window.__ada.scene, c = s.cameras.main; return { x: (s.player.x - 2 * 48 - c.worldView.x) * c.zoom, y: (s.player.y - c.worldView.y) * c.zoom }; });
+await page.mouse.move(tp.x, tp.y); await page.waitForTimeout(100); await page.mouse.click(tp.x, tp.y); await page.waitForTimeout(300);
 const tz = await page.evaluate(() => ({ s: !!window.__ada.state.structures.tezgah, placed: window.__ada.state.placed.length, odun: window.__ada.state.inv.odun, open: !document.getElementById('panel').hidden }));
 if (!tz.s || tz.placed !== 1 || tz.odun !== 10 || tz.open) fail.push('tezgâh üretimi ' + JSON.stringify(tz));
 // eşya kuşan
 await page.evaluate(async () => { const { makeEquipment } = await import('/src/logic/loot.js'); const { makeRng } = await import('/src/logic/rng.js'); window.__ada.state.bag.push(makeEquipment('silah', 'e', 1, makeRng(1))); });
 const dmg0 = await page.evaluate(() => window.__ada.stats.damage);
-await page.keyboard.press('i'); await page.waitForTimeout(150); await page.click('[data-act=equip]'); await page.keyboard.press('Escape');
+await page.keyboard.press('i'); await page.waitForTimeout(150); await page.click('[data-act=pick]'); await page.click('[data-act=equip]'); await page.keyboard.press('Escape');
 const dmg1 = await page.evaluate(() => window.__ada.stats.damage);
 if (!(dmg1 > dmg0)) fail.push('kuşanınca hasar artmadı');
 // yetenek öğren

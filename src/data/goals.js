@@ -18,8 +18,8 @@ export const GOALS = [
 export const TUTORIAL = [
   { text: 'WASD ya da ok tuşlarıyla yürü.', ev: 'moved' },
   { text: 'Bir ağacın yanında dur, karakterin kendiliğinden keser.', ev: 'gathered' },
-  { text: 'C ile üretim menüsünü aç, bir Tezgâh kur.', ev: 'crafted' },
-  { text: 'T ile meşale dik. Canavarlar ışıkta doğamaz.', ev: 'torch' },
+  { text: 'C ile üretimi aç, Tezgâh yap ve fareyle yerini seç.', ev: 'crafted' },
+  { text: 'T ile meşale al, fareyle yerini seç. Canavarlar ışıkta doğamaz.', ev: 'torch' },
   { text: 'Gece yaklaşınca etrafını aydınlat. Boşluk ile yuvarlanıp kaç.', ev: 'rolled' },
   { text: 'Kıyıda E: gök taşıyla denizden toprak yükselt.', ev: 'bought' },
   { text: 'I ile çantanı aç: sandıklardan çıkan eşyaları kuşan.', ev: 'bag' },

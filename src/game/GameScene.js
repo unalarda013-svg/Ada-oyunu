@@ -19,7 +19,7 @@ import { makeFx } from './fx.js';
 import { makeAudio } from './audio.js';
 import { initHud, updateHud, banner } from '../ui/hud.js';
 import { Panels } from '../ui/panels.js';
-import { renderGoals, renderTutorial, markDone } from '../ui/goals.js';
+import { renderGoals, markDone } from '../ui/goals.js';
 import { checkGoals, tutorialAdvance } from '../logic/goals.js';
 import { coastCandidates, generatePlot, plotCost, plotSize, nearestLand } from '../logic/land.js';
 import { choosePlotContent } from '../logic/plotcontent.js';
@@ -65,10 +65,8 @@ export class GameScene extends Phaser.Scene {
     this.keys.K.on('down', () => free() && this.panels.toggle('yetenek'));
     this.keys.ESC.on('down', () => { if (this.placer.active) return this.placer.cancel(); if (this.plotPreview) return this.cancelPlot(); this.panels.isOpen ? this.panels.close() : this.panels.open('menu'); });
     this.keys.E.on('down', () => { if (this.paused) return; if (this.placer.active) this.placer.confirm(); else this.landAction(); });
-    const muteBtn = document.getElementById('mute');
-    const showMute = () => { muteBtn.textContent = `♪ Ses: ${this.audio.muted ? 'kapalı' : 'açık'} (M)`; };
-    this.keys.M.on('down', () => { this.audio.toggle(); showMute(); });
-    muteBtn.onclick = () => { this.audio.toggle(); showMute(); }; showMute();
+    this.keys.M.on('down', () => { this.audio.toggle(); banner(`Ses ${this.audio.muted ? 'kapalı' : 'açık'}`); if (this.panels.name === 'menu') this.panels.render(); });
+    document.getElementById('invbtn').onclick = () => free() && this.panels.toggle('canta');
     this.cameras.main.setBounds(-TILE * 10, -TILE * 10, LAND_W * TILE + TILE * 20, LAND_H * TILE + TILE * 20);
     this.cameras.main.startFollow(this.player.spr, true, 0.12, 0.12);
     window.__ada = this.debugApi();
@@ -291,7 +289,7 @@ export class GameScene extends Phaser.Scene {
     if ((this.goalT = (this.goalT || 0) + dt) > 0.5) {
       this.goalT = 0; const done = checkGoals(st);
       if (done.length) { markDone(done); banner('Hedef tamamlandı: ' + done[0].ad, '#7fe08a'); this.sfx('level'); }
-      renderGoals(st); renderTutorial(st);
+      renderGoals(st);
     }
     this.placer.update();
     this.updatePrompt();

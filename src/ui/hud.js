@@ -10,7 +10,7 @@ export function updateHud(state, stats, phase) {
   $('hpb').style.width = Math.max(0, state.hp / stats.maxHp * 100) + '%';
   $('hpt').textContent = `${Math.ceil(Math.max(0, state.hp))}/${Math.round(stats.maxHp)}`;
   $('xpb').style.width = (state.xp / xpForLevel(state.level) * 100) + '%';
-  $('lvl').textContent = state.level; $('sp').hidden = !state.sp; $('sp').textContent = `+${state.sp} puan (K)`;
+  $('lvl').textContent = state.level; $('sp').hidden = !state.sp; $('sp').textContent = `+${state.sp} puan`;
   const cyc = phase.cfg.day + phase.cfg.dusk + phase.cfg.night;
   $('cd').style.left = `calc(${phase.cycleT / cyc * 100}% - 2px)`;
   $('ci').textContent = phase.name === 'gece' ? '☾' : phase.name === 'aksam' ? '◐' : '☀';
