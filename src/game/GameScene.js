@@ -1,21 +1,31 @@
 import { CONFIG } from '../data/config.js';
+import { MONSTERS } from '../data/monsters.js';
+import { RARITY } from '../data/equipment.js';
 import { makeRng } from '../logic/rng.js';
 import { phaseAt } from '../logic/daycycle.js';
 import { newState } from '../logic/state.js';
 import { createLand, isLand, LAND_W, LAND_H } from '../logic/land.js';
-import { computeStats } from '../logic/stats.js';
+import { computeStats, toolPower } from '../logic/stats.js';
+import { addXp } from '../logic/progression.js';
+import { rollMonsterDrop, rollChest } from '../logic/loot.js';
+import { pickSpawnPoint, monsterTypeFor } from '../logic/spawn.js';
 import { registerTextures } from './sprites.js';
 import { World, TILE, S, tileToWorld } from './world.js';
 import { Player } from './player.js';
+import { Monsters } from './monsters.js';
+import { Lighting } from './lighting.js';
 import { makeFx } from './fx.js';
 import { initHud, updateHud, banner } from '../ui/hud.js';
 
 // Başlangıç adası herkes için aynı (sabit tohum); sonraki topraklar oyunun kendi tohumuyla.
 export const START_SEED = 20261129;
 export const RES_DEF = {
-  tree: { hp: 4, r: 0.3, tool: 'balta' }, rock: { hp: 5, r: 0.45, tool: 'kazma' },
-  crystal: { hp: 6, r: 0.45, tool: 'kazma' }, copper: { hp: 6, r: 0.45, tool: 'kazma' },
+  tree: { hp: 4, r: 0.3, tool: 'balta', xp: 2, dead: 'stump' }, rock: { hp: 5, r: 0.45, tool: 'kazma', xp: 3, dead: 'rubble' },
+  crystal: { hp: 6, r: 0.45, tool: 'kazma', xp: 5, dead: 'rubble' }, copper: { hp: 6, r: 0.45, tool: 'kazma', xp: 4, dead: 'rubble' },
 };
+const RES_NAMES = { odun: 'odun', tas: 'taş', gem: 'gök taşı', bakir: 'bakır', lif: 'lif', bakir_kulce: 'bakır külçe' };
+const RES_ICON = { odun: 'odun0', tas: 'tas0', gem: 'gem0', bakir: 'bakir0', lif: 'lif0', bakir_kulce: 'bakir_kulce0' };
+const RES_COL = { odun: '#e0b070', tas: '#d0d0de', gem: '#6fd3ff', bakir: '#f0a060', lif: '#b0d878', bakir_kulce: '#ffc08a' };
 
 export class GameScene extends Phaser.Scene {
   constructor() { super('game'); }
@@ -24,44 +34,51 @@ export class GameScene extends Phaser.Scene {
     registerTextures(this);
     this.fx = makeFx(this);
     this.sfx = () => {};
+    this.rng = makeRng(Date.now() & 0xffffffff);
     this.boot();
     initHud();
     this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,T,E,C,I,K,M,ESC');
+    this.keys.T.on('down', () => !this.paused && this.placeTorch());
     this.cameras.main.setBounds(-TILE * 10, -TILE * 10, LAND_W * TILE + TILE * 20, LAND_H * TILE + TILE * 20);
     this.cameras.main.startFollow(this.player.spr, true, 0.12, 0.12);
     window.__ada = this.debugApi();
     banner('Ada', '#ffe08a');
   }
 
-  // Yeni oyun durumu ve dünya kurulumu (kayıttan yükleme Task 12'de eklenir).
   boot(saved) {
     this.state = saved?.state || newState(Math.floor(Math.random() * 1e9));
     this.land = saved?.land || createLand(makeRng(START_SEED));
     if (!this.state.resNodes) this.state.resNodes = this.startResources();
     this.world = new World(this, this.land);
-    this.res = [];
+    this.res = []; this.pickups = [];
     for (const n of this.state.resNodes) this.addRes(n.k, n.tx, n.ty);
     const c = tileToWorld(48, 36);
     this.camp = { x: c.x, y: c.y };
     this.fire = this.add.image(c.x, c.y + TILE * 0.3, 'fire0').setScale(S).setOrigin(0.5, 1).setDepth(c.y);
+    this.torchImgs = this.state.torches.map(t => this.add.image(t.x, t.y, 'torch0').setScale(S).setOrigin(0.5, 1).setDepth(t.y));
     this.player = new Player(this, c.x, c.y + TILE * 1.5);
+    this.monsters = new Monsters(this);
+    this.lighting = new Lighting(this);
+    this.atkCD = 0; this.hitCD = 0; this.wasNight = false; this.warned = false;
     this.refreshStats();
   }
 
   startResources() {
-    const rng = makeRng(START_SEED + 1), out = [], used = new Set();
+    const rng = makeRng(START_SEED + 1), out = [];
     const want = { tree: 7, rock: 3, crystal: 1 };
     for (const [k, n] of Object.entries(want)) {
       let placed = 0, tries = 0;
       while (placed < n && tries++ < 400) {
         const tx = 40 + Math.floor(rng() * 17), ty = 29 + Math.floor(rng() * 15);
-        if (!isLand(this.land, tx, ty) || used.has(tx + ',' + ty) || Math.hypot(tx - 48, ty - 36) < 2.2) continue;
-        if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !isLand(this.land, tx + dx, ty + dy))) continue;
-        if (out.some(o => Math.hypot(o.tx - tx, o.ty - ty) < 1.5)) continue;
-        used.add(tx + ',' + ty); out.push({ k, tx, ty }); placed++;
+        if (!this.freeTile(tx, ty, out) || Math.hypot(tx - 48, ty - 36) < 2.2) continue;
+        out.push({ k, tx, ty }); placed++;
       }
     }
     return out;
+  }
+  freeTile(tx, ty, nodes) {
+    if (!isLand(this.land, tx, ty) || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !isLand(this.land, tx + dx, ty + dy))) return false;
+    return !nodes.some(o => Math.hypot(o.tx - tx, o.ty - ty) < 1.5);
   }
 
   addRes(k, tx, ty) {
@@ -73,6 +90,95 @@ export class GameScene extends Phaser.Scene {
 
   refreshStats() { this.stats = computeStats(this.state); this.state.hp = Math.min(this.state.hp, this.stats.maxHp); }
 
+  // ---------- ödüller ----------
+  gainXp(n) {
+    const lv = addXp(this.state, n);
+    if (lv) { banner(`Seviye ${this.state.level}! +${lv} yetenek puanı (K)`, '#7fe08a'); this.fx.burst(this.player.x, this.player.y - TILE, 0x7fe08a, 24, 1.3); this.sfx('level'); }
+  }
+  give(res, n, x, y) {
+    if (n <= 0) return;
+    for (let i = 0; i < Math.min(n, 6); i++) {
+      const it = this.add.image(x, y - TILE * 0.5, RES_ICON[res]).setScale(S * 0.8).setDepth(8200);
+      const a = Math.random() * Math.PI * 2;
+      this.tweens.add({ targets: it, x: x + Math.cos(a) * TILE * 0.7, y: y - TILE * 0.3 + Math.sin(a) * TILE * 0.4, duration: 250, ease: 'Quad.out', onComplete: () =>
+        this.tweens.add({ targets: it, x: { getEnd: () => this.player.x }, y: { getEnd: () => this.player.y - TILE * 0.6 }, scale: S * 0.4, duration: 350, delay: 120 + i * 60, ease: 'Quad.in', onComplete: () => it.destroy() }) });
+    }
+    this.state.inv[res] = (this.state.inv[res] || 0) + n;
+    this.fx.text(x, y - TILE * 1.2, `+${n} ${RES_NAMES[res]}`, RES_COL[res]);
+    this.sfx('pickup');
+  }
+  dropChest(x, y, type) {
+    const img = this.add.image(x, y, 'chest_' + type + '0').setScale(S).setOrigin(0.5, 1).setDepth(y);
+    this.tweens.add({ targets: img, y: y - TILE * 0.5, duration: 250, yoyo: true, ease: 'Quad.out' });
+    this.pickups.push({ kind: 'chest', type, x, y, img });
+    this.fx.text(x, y - TILE * 1.2, { tahta: 'Sandık!', demir: 'Demir sandık!', altin: 'Altın sandık!' }[type], { tahta: '#ffcf4a', demir: '#c8f2ff', altin: '#ffe08a' }[type]);
+    this.fx.burst(x, y - TILE * 0.3, { tahta: 0xffcf4a, demir: 0x6fd3ff, altin: 0xffe08a }[type], 18);
+  }
+  dropEquip(x, y, item) {
+    const col = RARITY[item.rarity].color;
+    const img = this.add.image(x, y, item.slot + '0').setScale(S).setOrigin(0.5, 1).setDepth(y).setTint(Phaser.Display.Color.HexStringToColor(col).color);
+    this.tweens.add({ targets: img, y: y - TILE * 0.3, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    this.pickups.push({ kind: 'equip', item, x, y, img });
+    this.fx.text(x, y - TILE * 1.2, item.ad, col);
+  }
+  applyDrop(d, x, y) {
+    if (d.kind === 'res') this.give(d.res, d.n, x, y);
+    else if (d.kind === 'chest') this.dropChest(x, y, d.chest);
+    else if (d.kind === 'equip') this.dropEquip(x + TILE * 0.4, y, d.item);
+  }
+  collect(p) {
+    p.dead = true; p.img.destroy();
+    if (p.kind === 'chest') {
+      this.state.chestsOpened++; this.cameras.main.shake(120, 0.003); this.sfx('chest');
+      const day = this.phase?.dayIndex || 0;
+      rollChest(p.type, this.stats, this.rng, 1 + day).forEach((d, i) => this.time.delayedCall(i * 150, () => this.applyDrop(d, p.x, p.y)));
+      banner({ tahta: 'Sandık açıldı', demir: 'Demir sandık açıldı!', altin: 'Altın sandık açıldı!' }[p.type], '#ffcf4a');
+    } else {
+      this.state.bag.push(p.item); this.sfx('chest');
+      banner(`${RARITY[p.item.rarity].ad}: ${p.item.ad} (I ile kuşan)`, RARITY[p.item.rarity].color);
+    }
+  }
+
+  // ---------- meşale ----------
+  placeTorch() {
+    const inv = this.state.inv;
+    if ((inv.mesale || 0) > 0) inv.mesale--; else if (inv.odun >= 2) inv.odun -= 2; else { banner('Meşale için 2 odun gerekli', '#e0b070'); return; }
+    const x = Math.round(this.player.x / (TILE / 2)) * (TILE / 2), y = this.player.y;
+    this.state.torches.push({ x, y });
+    this.torchImgs.push(this.add.image(x, y, 'torch0').setScale(S).setOrigin(0.5, 1).setDepth(y));
+    this.fx.burst(x, y - TILE * 0.8, 0xffb02e, 10); this.sfx('craft'); this.torchPlaced = true;
+  }
+  getLights() {
+    const k = this.stats.lightRadius;
+    return [
+      { x: this.camp.x, y: this.camp.y, r: TILE * 3 * k, warm: 1 },
+      ...this.state.torches.map(t => ({ x: t.x, y: t.y - TILE * 0.6, r: TILE * 3.3 * k, warm: 1 })),
+      ...(this.state.placed || []).filter(p => p.id === 'firin').map(p => ({ x: p.x, y: p.y - TILE * 0.4, r: TILE * 1.8 * k, warm: 1 })),
+    ];
+  }
+  lit(x, y) { return this.getLights().some(l => Math.hypot(l.x - x, l.y - y) < l.r); }
+
+  // ---------- savaş ----------
+  hurtPlayer(dmg) {
+    if (this.player.invulnerable || this.state.hp <= 0) return;
+    const real = dmg * (1 - this.stats.armor / (this.stats.armor + 50));
+    this.state.hp -= real; this.cameras.main.shake(100, 0.006); this.sfx('hurt');
+    this.player.spr.setTint(0xff8080); this.time.delayedCall(120, () => this.player.spr.clearTint());
+    if (this.state.hp <= 0) this.die();
+  }
+  die() {
+    banner('Bayıldın! Kampta uyandın, biraz eşya kaybettin.', '#ff8a9a');
+    this.state.inv.odun = Math.floor(this.state.inv.odun * 0.7); this.state.inv.tas = Math.floor(this.state.inv.tas * 0.7);
+    this.cameras.main.fadeOut(400, 0, 0, 0);
+    this.time.delayedCall(450, () => { this.player.setPos(this.camp.x, this.camp.y + TILE * 1.5); this.state.hp = this.stats.maxHp; this.cameras.main.fadeIn(500); });
+  }
+  killMonster(m) {
+    this.monsters.kill(m); this.state.kills++;
+    this.fx.burst(m.x, m.y - TILE * 0.4, 0x8a6fd0, 14);
+    this.gainXp(MONSTERS[m.type].xp);
+    this.applyDrop(rollMonsterDrop(m.type, this.stats, this.rng, m.day), m.x, m.y);
+  }
+
   inputDir() {
     const K = this.keys;
     return { x: (K.D.isDown || K.RIGHT.isDown ? 1 : 0) - (K.A.isDown || K.LEFT.isDown ? 1 : 0), y: (K.S.isDown || K.DOWN.isDown ? 1 : 0) - (K.W.isDown || K.UP.isDown ? 1 : 0) };
@@ -81,17 +187,84 @@ export class GameScene extends Phaser.Scene {
   update(_, dms) {
     const dt = Math.min(0.05, dms / 1000);
     if (this.paused) return;
-    this.state.time += dt;
-    this.phase = { ...phaseAt(this.state.time, CONFIG.day), cfg: CONFIG.day };
-    if (Phaser.Input.Keyboard.JustDown(this.keys.SPACE)) this.player.tryRoll(this.stats);
-    this.player.update(dt, this.inputDir(), this.stats, this.world, this.res.filter(r => !r.dead));
+    const st = this.state, p = this.player;
+    st.time += dt;
+    const ph = this.phase = { ...phaseAt(st.time, CONFIG.day), cfg: CONFIG.day };
+    if (Phaser.Input.Keyboard.JustDown(this.keys.SPACE)) p.tryRoll(this.stats);
+    p.update(dt, this.inputDir(), this.stats, this.world, this.res.filter(r => !r.dead));
     this.world.update(dt);
-    this.fire.setTexture('fire' + (Math.floor(this.state.time * 6) % 2));
-    if ((this.hudT = (this.hudT || 0) + dt) > 0.2) { this.hudT = 0; updateHud(this.state, this.stats, this.phase); }
+
+    // saldırı önceliği canavarda, yoksa toplama
+    this.atkCD -= dt; this.hitCD -= dt;
+    const foe = this.monsters.list.filter(m => !m.dead).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+    if (foe && Math.hypot(foe.x - p.x, foe.y - p.y) < TILE * 1.5) {
+      if (this.atkCD <= 0) {
+        this.atkCD = 0.45 / this.stats.attackSpeed;
+        const dmg = this.stats.damage * toolPower(st, 'kilic');
+        foe.hp -= dmg; foe.flash = 0.1; this.sfx('hit');
+        const a = Math.atan2(foe.y - p.y, foe.x - p.x); foe.x += Math.cos(a) * TILE * 0.3; foe.y += Math.sin(a) * TILE * 0.3;
+        this.slash(p.x, p.y - TILE * 0.5, a); this.fx.text(foe.x, foe.y - TILE * 1.1, String(Math.round(dmg)), '#ffffff', 14);
+        if (foe.hp <= 0) this.killMonster(foe);
+      }
+    } else if (this.hitCD <= 0) this.gatherTick();
+    for (const r of this.res) if (r.dead) {
+      r.regrow -= dt;
+      if (r.regrow <= 0 && Math.hypot(r.x - p.x, r.y - p.y) > TILE * 1.5) { r.dead = false; r.hp = r.max; r.img.setTexture(r.k + '0').setAlpha(0); this.tweens.add({ targets: r.img, alpha: 1, duration: 600 }); }
+    }
+    for (const q of this.pickups) if (!q.dead && Math.hypot(q.x - p.x, q.y - p.y) < TILE * 0.8) this.collect(q);
+    this.pickups = this.pickups.filter(q => !q.dead);
+
+    // gece ve gündüz
+    if (ph.name === 'gece') {
+      this.monsters.spawnT -= dt;
+      if (this.monsters.spawnT <= 0 && this.monsters.list.length < 10 + ph.dayIndex) {
+        this.monsters.spawnT = 2.2;
+        const pt = pickSpawnPoint(this.land, this.getLights(), p, this.rng, TILE);
+        if (pt) this.monsters.add(monsterTypeFor(ph.dayIndex, this.rng), pt.x, pt.y, ph.dayIndex);
+      }
+      if (!this.wasNight) { banner('Gece çöktü, karanlıkta canavarlar doğuyor!', '#c9a6ff'); this.sfx('night'); }
+    }
+    if (ph.name === 'gun' && this.wasNight) { this.monsters.clearAll(); st.nightsSurvived++; banner('Sabah oldu', '#ffe08a'); this.warned = false; }
+    if (ph.name === 'gun' && !this.warned && ph.cycleT > CONFIG.day.day - 20) { this.warned = true; banner('Akşam yaklaşıyor, meşale dik!', '#ffb02e'); }
+    this.wasNight = ph.name === 'gece';
+    this.monsters.update(dt, p, (x, y) => this.lit(x, y), d => this.hurtPlayer(d));
+    if (ph.name === 'gun' && st.hp > 0 && st.hp < this.stats.maxHp) st.hp = Math.min(this.stats.maxHp, st.hp + dt * 2);
+
+    const fr = Math.floor(st.time * 6) % 2;
+    this.fire.setTexture('fire' + fr); this.torchImgs.forEach((t, i) => t.setTexture('torch' + ((fr + i) % 2)));
+    this.lighting.render(ph, [...this.getLights(), { x: p.x, y: p.y - TILE * 0.5, r: TILE * 2.2 * this.stats.lightRadius }], st.time);
+    if ((this.hudT = (this.hudT || 0) + dt) > 0.2) { this.hudT = 0; updateHud(st, this.stats, ph); }
+  }
+
+  gatherTick() {
+    const p = this.player, st = this.state;
+    const r = this.res.filter(o => !o.dead).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+    if (!r || Math.hypot(r.x - p.x, r.y - p.y) > TILE * 1.25) return;
+    const def = RES_DEF[r.k];
+    this.hitCD = 0.42 / (this.stats.gatherSpeed * toolPower(st, def.tool));
+    r.hp--; this.sfx(r.k === 'tree' ? 'chop' : 'mine'); this.gathered = true;
+    this.tweens.add({ targets: r.img, x: r.x + (Math.random() < 0.5 ? -1 : 1) * S * 2, duration: 50, yoyo: true });
+    this.fx.burst(r.x, r.y - TILE * (r.k === 'tree' ? 0.8 : 0.4), { tree: 0x5bb04a, crystal: 0x6fd3ff, copper: 0xf0a060, rock: 0xb8b8c6 }[r.k], 4);
+    if (r.hp > 0) return;
+    r.dead = true; r.regrow = 45; r.img.setTexture(def.dead + '0');
+    const extra = n => n + (this.rng() < this.stats.extraYield % 1 ? 1 : 0) + Math.floor(this.stats.extraYield);
+    if (r.k === 'tree') { this.give('odun', extra(3), r.x, r.y); if (this.rng() < 0.08 + this.stats.gemChance) this.give('gem', 1, r.x, r.y); if (this.rng() < 0.3) this.give('lif', 1, r.x, r.y); }
+    if (r.k === 'rock') this.give('tas', extra(2), r.x, r.y);
+    if (r.k === 'crystal') { this.give('gem', 2 + (this.rng() < 0.5 ? 1 : 0), r.x, r.y); this.give('tas', 1, r.x, r.y); }
+    if (r.k === 'copper') { this.give('bakir', extra(2), r.x, r.y); this.give('tas', 1, r.x, r.y); }
+    this.gainXp(def.xp);
+  }
+
+  slash(x, y, a) {
+    const g = this.add.graphics().setDepth(8100); g.lineStyle(S * 2, 0xffffff, 0.9); g.beginPath(); g.arc(x, y, TILE * 0.9, a - 0.9, a + 0.9); g.strokePath();
+    this.tweens.add({ targets: g, alpha: 0, duration: 180, onComplete: () => g.destroy() });
   }
 
   debugApi() {
     const sc = this;
-    return { get scene() { return sc; }, get state() { return sc.state; }, get land() { return sc.land; }, get stats() { return sc.stats; } };
+    return {
+      get scene() { return sc; }, get state() { return sc.state; }, get land() { return sc.land; }, get stats() { return sc.stats; },
+      debugKillNearest() { const m = sc.monsters.list[0]; if (m) sc.killMonster(m); return !!m; },
+    };
   }
 }
