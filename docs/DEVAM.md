@@ -32,7 +32,8 @@ Yeni oturum: önce bunu, sonra `CLAUDE.md` ve tasarım belgesini oku. Kullanıc�
    - Ekranda tuş açıklamaları olmasın (altta "K ..." gibi yazılar kalksın). ESC'ye basınca açılan bir menüde "Oynanış" sekmesi tüm tuşları ve anlatımı göstersin.
    - Karakter "kâğıt gibi" görünüyor: daha belirgin, daha hoş, kendine özgü bir karakter olmalı.
    - Bizim önerilerimiz **onaylandı**: kuşanılan zırh/silahın karakterde görünmesi; saldırısını önceden belli eden canavarlar + parlayan "seçkin" canavar; hasar sayıları ve oyuncuya doğru akan ganimet; mini harita.
-   - Daha fazla öneri istendi; sunulanlar (cevap bekleniyor, kapsam büyüdüğü için bir kısmı Sürüm 4'e kalabilir): kızıl ay gecesi (birkaç gecede bir güçlü canavar/boss), kıyıdan balık tutma, depo sandığı, kendini gösteren başarımlar/koleksiyon defteri.
+   - **Sürüm 4 için onaylandı** (Sürüm 3'e girmeyecek): kızıl ay gecesi (birkaç gecede bir, önceden haber verilir, güçlü canavarlar + gece sonunda büyük canavar); kıyıdan balık tutma (olta, balık, nadiren şişede hazine); depo sandığı; koleksiyon defteri (canavar, eşya, balık).
+   - Kapsam kararı: Sürüm 3 = kullanıcının istekleri + onaylanan 4 önerimiz (görünen ekipman, saldırısını belli eden/seçkin canavarlar, hasar sayıları + akan ganimet, mini harita) + önceki notlar (küçük toprak parçaları, geniş harita, tatmin edici vuruş, yerleştirme, Kenney çizimleri). Tarım ve yukarıdaki 4 fikir Sürüm 4.
    - Sıradaki adım: başka istek yoksa Sürüm 3 tasarımını belgeye yazıp onaya sun.
    - "Daha çok şey var, aklıma gelince söylerim."
 2. Satın alınan toprak çok büyük: her alım ≈ şimdikinin 1/4'ü olsun; 4 küçük parça birleşip büyük bir kara oluştursun.
