@@ -1,0 +1,37 @@
+# Kaldığımız yer (devir notu)
+
+Yeni oturum: önce bunu, sonra `CLAUDE.md` ve tasarım belgesini oku. Kullanıcıyla Türkçe, sade konuş.
+
+## Durum
+- Dallar: `main` (temel), `surum-2` (Sürüm 2, bitti ve incelendi, **main'e henüz aktarılmadı**; kullanıcıya soruldu, cevap gelmedi), `surum-3` (surum-2'nin üstüne; şimdilik sadece indirilen içerik).
+- Sürüm 2 önizleme linki (Artifact): https://claude.ai/artifact/Hpr1yGPViN6mD3pSNokZR3
+- Testler: `npm test` (70 birim testi) ve `node e2e/<ad>.mjs` (smoke, night, panels, audio, save, review, firstminutes). Hepsi geçiyordu.
+- Uygulama planı (Sürüm 2): `docs/superpowers/plans/2026-11-29-surum-2.md`.
+
+## İndirilen hazır içerik (surum-3, `assets/`, hepsi CC0, bkz. `assets/CREDITS.md`)
+- `assets/tiles/town|dungeon|farm/tile_XXXX.png`: Kenney Tiny Town / Tiny Dungeon / Tiny Farm, 16×16. Önemli numaralar:
+  - Town: 0000-0002 çimen; 0012-0042 kumlu toprak (çimen kenarlı, kıyı için); 0003-0011, 0015-0016, 0027-0028 ağaçlar; 0005 çalı; 0029 mantar; 0044-0083 çit; 0083 tabela; 0115 kazma, 0119 ok, 0118 yay, 0129 orak.
+  - Dungeon: 0084-0100 kahramanlar; 0108-0124 canavarlar (0108 yeşil balçık, 0109 tek göz, 0110 yengeç, 0111 büyücü, 0120 yarasa, 0121 hayalet, 0122 örümcek, 0123-0124 akrep/fare); 0089-0092 sandıklar; 0103-0107 kılıçlar; 0113-0116 ve 0125-0128 iksirler; 0117-0119 balta ve çekiç.
+  - Farm: ekinler, 0120-0122 hayvanlar, 0072-0073 kuyu, 0086-0088 aletler.
+- `assets/fx/*.png`: yatay şerit efektler (kare kare; 32 ya da 64 px): crescent_slash, hit_sparks, punch_flash, ground_dust, dust_ring, star_burst, healing_crosses, fairy_sparkles, small_pop, crystal_detonation.
+- `assets/sfx/*.ogg`: chop, knifeSlice(2), drawKnife1, handleCoins(2), metalLatch, doorOpen_1, footstep00-01, cloth1, metalPot1, bookPlace1, click1, switch3.
+- Bulunamayanlar: deniz/kıyı karosu ve seviye melodisi (kendimiz çizeceğiz / kodla yapacağız).
+
+## Kullanıcının son geri bildirimi (Sürüm 2 hakkında)
+1. "Çok basit." **Ne demek istediği sorulacaktı, cevabı bekleniyor** (yeni oturumda kullanıcı anlatacak).
+2. Satın alınan toprak çok büyük: her alım ≈ şimdikinin 1/4'ü olsun; 4 küçük parça birleşip büyük bir kara oluştursun.
+3. Harita daha geniş olsun.
+4. Vuruş animasyonu daha tatmin edici olsun (efekt, geri savrulma, kısa donma, sarsıntı).
+5. Eşya (yapı) yerleştirme geliştirilsin: hayalet önizleme ile oyuncu yerini seçsin.
+6. Görseller indirilen Kenney çizimleriyle yenilenecek.
+
+## Sıradaki adımlar
+1. Kullanıcının "çok basit" açıklamasını dinle (brainstorming becerisi).
+2. Tasarım belgesini güncelle (Sürüm 3), onay al.
+3. writing-plans → executing-plans, TDD, sonunda bağımsız inceleme; oynanabilir link ver.
+4. Kullanıcıya surum-2'yi (ve sonra surum-3'ü) main'e aktarma onayını yeniden sor; aktarılınca GitHub Pages: https://unalarda013-svg.github.io/Ada-oyunu/
+
+## Ortamla ilgili notlar
+- Bu ortamda paket indirip çalıştırmak (ör. esbuild) ve internetten inen programları çalıştırmak engellenebiliyor; Artifact önizlemesi için dosyalar scratchpad'e kopyalanıp `files` ile yayınlandı (sayfadaki doctype/html/head/body etiketleri çıkarılarak).
+- Headless tarayıcıda oyun zamanı gerçek zamandan yavaş akıyor; tarayıcı testleri sabit beklemek yerine koşul bekliyor.
+- Depo adı GitHub'da `unalarda013-svg/Ada-oyunu` (büyük A).
