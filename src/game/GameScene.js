@@ -16,6 +16,11 @@ import { Monsters } from './monsters.js';
 import { Lighting } from './lighting.js';
 import { makeFx } from './fx.js';
 import { initHud, updateHud, banner } from '../ui/hud.js';
+import { Panels } from '../ui/panels.js';
+import { renderGoals, renderTutorial, markDone } from '../ui/goals.js';
+import { checkGoals, tutorialAdvance } from '../logic/goals.js';
+import { coastCandidates, generatePlot, plotCost, plotSize } from '../logic/land.js';
+import { STRUCTURES } from '../data/items.js';
 
 // Başlangıç adası herkes için aynı (sabit tohum); sonraki topraklar oyunun kendi tohumuyla.
 export const START_SEED = 20261129;
@@ -38,7 +43,14 @@ export class GameScene extends Phaser.Scene {
     this.boot();
     initHud();
     this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,T,E,C,I,K,M,ESC');
+    this.flags = {};
+    this.panels = new Panels(this);
     this.keys.T.on('down', () => !this.paused && this.placeTorch());
+    this.keys.C.on('down', () => this.panels.toggle('uretim'));
+    this.keys.I.on('down', () => this.panels.toggle('canta'));
+    this.keys.K.on('down', () => this.panels.toggle('yetenek'));
+    this.keys.ESC.on('down', () => { if (this.plotPreview) return this.cancelPlot(); this.panels.isOpen ? this.panels.close() : this.panels.open('menu'); });
+    this.keys.E.on('down', () => !this.paused && this.landAction());
     this.cameras.main.setBounds(-TILE * 10, -TILE * 10, LAND_W * TILE + TILE * 20, LAND_H * TILE + TILE * 20);
     this.cameras.main.startFollow(this.player.spr, true, 0.12, 0.12);
     window.__ada = this.debugApi();
@@ -55,6 +67,7 @@ export class GameScene extends Phaser.Scene {
     const c = tileToWorld(48, 36);
     this.camp = { x: c.x, y: c.y };
     this.fire = this.add.image(c.x, c.y + TILE * 0.3, 'fire0').setScale(S).setOrigin(0.5, 1).setDepth(c.y);
+    this.placedImgs = (this.state.placed || []).map(p => this.add.image(p.x, p.y, p.id + '0').setScale(S).setOrigin(0.5, 1).setDepth(p.y));
     this.torchImgs = this.state.torches.map(t => this.add.image(t.x, t.y, 'torch0').setScale(S).setOrigin(0.5, 1).setDepth(t.y));
     this.player = new Player(this, c.x, c.y + TILE * 1.5);
     this.monsters = new Monsters(this);
@@ -233,8 +246,79 @@ export class GameScene extends Phaser.Scene {
     const fr = Math.floor(st.time * 6) % 2;
     this.fire.setTexture('fire' + fr); this.torchImgs.forEach((t, i) => t.setTexture('torch' + ((fr + i) % 2)));
     this.lighting.render(ph, [...this.getLights(), { x: p.x, y: p.y - TILE * 0.5, r: TILE * 2.2 * this.stats.lightRadius }], st.time);
+    // öğretici ve hedefler
+    Object.assign(this.flags, { moved: this.flags.moved || p.moved, rolled: this.flags.rolled || p.rolled, gathered: this.flags.gathered || this.gathered, torch: this.flags.torch || this.torchPlaced });
+    if (tutorialAdvance(st, this.flags)) this.sfx('pickup');
+    this.gathered = this.torchPlaced = false;
+    if ((this.goalT = (this.goalT || 0) + dt) > 0.5) {
+      this.goalT = 0; const done = checkGoals(st);
+      if (done.length) { markDone(done); banner('Hedef tamamlandı: ' + done[0].ad, '#7fe08a'); this.sfx('level'); }
+      renderGoals(st); renderTutorial(st);
+    }
+    this.updatePrompt();
+    if (this.plotPreview) this.plotPreview.g.setAlpha(0.55 + Math.sin(st.time * 6) * 0.25);
     if ((this.hudT = (this.hudT || 0) + dt) > 0.2) { this.hudT = 0; updateHud(st, this.stats, ph); }
   }
+
+  // ---------- üretim sonrası ----------
+  onCrafted(id) {
+    this.flags.crafted = true; this.sfx('craft');
+    if (STRUCTURES[id]) { this.placeStructure(id); this.panels.close(); banner(STRUCTURES[id].ad + ' kuruldu!', '#ffe08a'); }
+    if (id.includes('_')) this.refreshStats();
+  }
+  placeStructure(id) {
+    const p = this.player, used = [...this.res.map(r => ({ x: r.x, y: r.y })), ...(this.state.placed || []), this.camp];
+    let best = null;
+    for (let r = 1; r < 6 && !best; r++) for (let a = 0; a < 16 && !best; a++) {
+      const x = p.x + Math.cos(a / 16 * Math.PI * 2) * TILE * r * 1.2, y = p.y + Math.sin(a / 16 * Math.PI * 2) * TILE * r * 1.2;
+      if (this.world.isWalkable(x, y - TILE * 0.2) && used.every(u => Math.hypot(u.x - x, u.y - y) > TILE * 1.4)) best = { x, y };
+    }
+    best = best || { x: p.x + TILE, y: p.y };
+    this.state.placed.push({ id, ...best });
+    const img = this.add.image(best.x, best.y, id + '0').setScale(S).setOrigin(0.5, 1).setDepth(best.y).setAlpha(0);
+    this.tweens.add({ targets: img, alpha: 1, y: { from: best.y - TILE, to: best.y }, duration: 400, ease: 'Bounce.out' });
+    this.placedImgs.push(img); this.fx.burst(best.x, best.y - TILE * 0.3, 0xe0b070, 14);
+  }
+
+  // ---------- toprak satın alma ----------
+  nearShore() { const p = this.player; return coastCandidates(this.land, p.x / TILE, (p.y - TILE * 0.2) / TILE, 1.6)[0] || null; }
+  updatePrompt() {
+    const el = document.getElementById('prompt'); let txt = '';
+    if (this.plotPreview) txt = `<b>E</b>: onayla (${plotCost(this.state.purchases).gem} gök taşı) · <b>Esc</b>: vazgeç`;
+    else if (!this.paused && this.nearShore()) txt = `<b>E</b>: Denizden toprak yükselt (${plotCost(this.state.purchases).gem} gök taşı, sende ${this.state.inv.gem})`;
+    el.hidden = !txt; if (txt && el.innerHTML !== txt) el.innerHTML = txt;
+  }
+  landAction() {
+    if (this.plotPreview) return this.confirmPlot();
+    const c = this.nearShore(); if (!c) return;
+    const st = this.state, rng = makeRng(st.seed + st.purchases * 7919);
+    const tiles = generatePlot(this.land, c.tx, c.ty, plotSize(st.purchases), rng);
+    const g = this.add.graphics().setDepth(-40);
+    g.fillStyle(0xe8cf8e, 0.35); g.lineStyle(2, 0xfff6e0, 0.9);
+    for (const t of tiles) { g.fillRect(t.tx * TILE, t.ty * TILE, TILE, TILE); g.strokeRect(t.tx * TILE + 2, t.ty * TILE + 2, TILE - 4, TILE - 4); }
+    this.plotPreview = { tiles, g, rng };
+  }
+  cancelPlot() { this.plotPreview?.g.destroy(); this.plotPreview = null; }
+  confirmPlot() {
+    const st = this.state, cost = plotCost(st.purchases).gem, pv = this.plotPreview;
+    if (st.inv.gem < cost) { banner(`${cost} gök taşı gerekli (sende ${st.inv.gem})`, '#6fd3ff'); return; }
+    st.inv.gem -= cost; st.purchases++; this.cancelPlot(); this.flags.bought = true; this.sfx('rise');
+    banner('Toprak denizden yükseliyor!', '#c8f2ff');
+    this.world.risePlot(pv.tiles, () => { this.populatePlot(pv.tiles, pv.rng); this.save?.(); });
+  }
+  populatePlot(tiles, rng) {
+    const want = { tree: 4 + Math.floor(rng() * 4), rock: 2 + Math.floor(rng() * 3), copper: Math.floor(rng() * 3), crystal: rng() < 0.5 ? 1 : 0 };
+    if (this.state.purchases === 1) want.copper = Math.max(1, want.copper);
+    const nodes = this.state.resNodes, p = this.player;
+    for (const [k, n] of Object.entries(want)) for (let i = 0, tries = 0; i < n && tries < 80; tries++) {
+      const t = tiles[Math.floor(rng() * tiles.length)];
+      const w = tileToWorld(t.tx, t.ty);
+      if (!this.freeTile(t.tx, t.ty, nodes) || Math.hypot(w.x - p.x, w.y - p.y) < TILE * 1.2) continue;
+      nodes.push({ k, tx: t.tx, ty: t.ty }); const node = this.addRes(k, t.tx, t.ty);
+      node.img.setAlpha(0); this.tweens.add({ targets: node.img, alpha: 1, duration: 500, delay: i * 60 }); i++;
+    }
+  }
+  newGame() { try { localStorage.removeItem(CONFIG.saveKey); } catch {} location.reload(); }
 
   gatherTick() {
     const p = this.player, st = this.state;
