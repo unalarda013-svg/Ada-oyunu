@@ -1,0 +1,16 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { makeRng } from '../src/logic/rng.js';
+import { newState } from '../src/logic/state.js';
+import { computeStats } from '../src/logic/stats.js';
+import { rollMonsterDrop, rollChest, makeEquipment, rollRarity } from '../src/logic/loot.js';
+const BASE = computeStats(newState(1));
+const count = (fn, n = 10000) => { let c = 0; for (let i = 0; i < n; i++) if (fn()) c++; return c; };
+test('not every monster drops', () => { const r = makeRng(7); const none = count(() => rollMonsterDrop('golge', BASE, r, 0).kind === 'none'); assert.ok(none > 3000 && none < 7000, String(none)); });
+test('stronger monster drops more', () => { const r = makeRng(7); const kaya = count(() => rollMonsterDrop('kaya', BASE, r, 0).kind !== 'none'); const kos = count(() => rollMonsterDrop('kosucu', BASE, r, 0).kind !== 'none'); assert.ok(kaya > kos); });
+test('chest skill raises chests', () => { const lucky = { ...BASE, chestChance: 0.075 }; const r = makeRng(9); const a = count(() => rollMonsterDrop('golge', lucky, r, 0).kind === 'chest'); const b = count(() => rollMonsterDrop('golge', BASE, r, 0).kind === 'chest'); assert.ok(a > b * 1.5); });
+test('gold chest guarantees rare+ equip', () => { for (let s = 1; s < 30; s++) { const d = rollChest('altin', BASE, makeRng(s)); const eq = d.find(x => x.kind === 'equip'); assert.ok(eq && eq.item.rarity !== 'c'); } });
+test('rarityLuck shifts rarities', () => { const r = makeRng(4); const a = count(() => rollRarity(r, 0.4) === 'l'); const b = count(() => rollRarity(r, 0) === 'l'); assert.ok(a > b); });
+test('equipment shape', () => { const it = makeEquipment('silah', 'e', 1, makeRng(2)); assert.equal(it.slot, 'silah'); assert.equal(it.rarity, 'e'); assert.ok(it.stats.damage > 0); assert.ok(it.id && it.ad); });
+test('legendary stronger than common', () => { const a = makeEquipment('silah', 'l', 1, makeRng(2)).stats.damage, b = makeEquipment('silah', 'c', 1, makeRng(2)).stats.damage; assert.ok(a > b); });
+test('drop kinds valid', () => { const r = makeRng(3); for (let i = 0; i < 2000; i++) { const d = rollMonsterDrop('buyucu', BASE, r, 2); assert.ok(['none', 'res', 'chest', 'equip'].includes(d.kind)); if (d.kind === 'res') assert.ok(d.n >= 1); } });
