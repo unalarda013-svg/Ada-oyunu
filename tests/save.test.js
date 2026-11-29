@@ -1,0 +1,10 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { makeRng } from '../src/logic/rng.js';
+import { newState } from '../src/logic/state.js';
+import { createLand } from '../src/logic/land.js';
+import { serialize, deserialize } from '../src/logic/save.js';
+test('roundtrip', () => { const s = newState(5); const l = createLand(makeRng(5)); s.inv.odun = 9; s.skills.guc = 2; const out = deserialize(serialize(s, l)); assert.equal(out.state.inv.odun, 9); assert.equal(out.state.skills.guc, 2); assert.deepEqual([...out.land.cells], [...l.cells]); assert.equal(out.land.w, l.w); });
+test('garbage returns null', () => { for (const bad of ['{not json', '{"version":1}', '', 'null', '{"version":2}', '[]']) assert.equal(deserialize(bad), null, bad); });
+test('null input returns null', () => assert.equal(deserialize(null), null));
+test('missing fields filled from defaults', () => { const s = newState(3); const l = createLand(makeRng(3)); const raw = JSON.parse(serialize(s, l)); delete raw.state.chestsOpened; const out = deserialize(JSON.stringify(raw)); assert.equal(out.state.chestsOpened, 0); });
