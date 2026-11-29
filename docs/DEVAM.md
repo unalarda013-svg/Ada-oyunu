@@ -25,7 +25,9 @@ Yeni oturum: önce bunu, sonra `CLAUDE.md` ve tasarım belgesini oku. Kullanıc�
    - Ekim/tarım: istiyor ama biraz daha sonra.
    - Ekranın altı çok karışık. Sağ üstte "I" yazan bir envanter düğmesi olsun; envanter büyük olsun, zırh bölmeleri olsun.
    - Ara sıra gelen gezgin tüccar bir şeyler satsın.
-   - "Her şey bu kadar sık olmasın": neyin sık olduğu soruldu (kaynaklar mı, canavarlar mı, ikisi de mi).
+   - "Her şey bu kadar sık olmasın": **kaynaklar (ağaç/taş) çok sık**, ada kalabalık görünüyor; seyrekleşsin.
+   - Işıklandırmayı çok beğeniyor (korunacak).
+   - "Adada alınamayan yerler olsun, daha hoş ve niş görüntü": tam anlamı soruldu (satın alınabilir kilitli topraklar mı görünsün, yoksa hiç girilemeyen süs bölgeleri mi: kayalık, göl, uçurum).
    - "Daha çok şey var, aklıma gelince söylerim."
 2. Satın alınan toprak çok büyük: her alım ≈ şimdikinin 1/4'ü olsun; 4 küçük parça birleşip büyük bir kara oluştursun.
 3. Harita daha geniş olsun.
