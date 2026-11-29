@@ -14,3 +14,4 @@ test('rarityLuck shifts rarities', () => { const r = makeRng(4); const a = count
 test('equipment shape', () => { const it = makeEquipment('silah', 'e', 1, makeRng(2)); assert.equal(it.slot, 'silah'); assert.equal(it.rarity, 'e'); assert.ok(it.stats.damage > 0); assert.ok(it.id && it.ad); });
 test('legendary stronger than common', () => { const a = makeEquipment('silah', 'l', 1, makeRng(2)).stats.damage, b = makeEquipment('silah', 'c', 1, makeRng(2)).stats.damage; assert.ok(a > b); });
 test('drop kinds valid', () => { const r = makeRng(3); for (let i = 0; i < 2000; i++) { const d = rollMonsterDrop('buyucu', BASE, r, 2); assert.ok(['none', 'res', 'chest', 'equip'].includes(d.kind)); if (d.kind === 'res') assert.ok(d.n >= 1); } });
+test('makeEquipment works for kask, govde, cizme', () => { for (const sl of ['kask', 'govde', 'cizme']) { const e = makeEquipment(sl, 'c', 1, makeRng(4)); assert.equal(e.slot, sl); assert.ok(e.stats.armor > 0); } });

@@ -60,7 +60,9 @@ const NEW_SPR = {
   lif:{pal:{g:'#7fb04a',G:'#b0d878'},frames:[['..........','...g...g..','..gG..gG..','..gG.gG...','...gGgG...','...gGG....','....gG....','....g.....']]},
   mesale_ic:{pal:{r:'#ff6a2e',f:'#ffb02e',w:'#8a5a32'},frames:[['...r....','..rfr...','..fff...','...w....','...w....','...w....','...w....','........']]},
   silah:{pal:{s:'#d8dee8',S:'#8a95a8',h:'#7a4f2a',y:'#e8b93c'},frames:[['.......ss.','......sSs.','.....sSs..','....sSs...','.y.sSs....','..yys.....','..hy......','.h.y......','h.........','..........']]},
-  zirh:{pal:{a:'#8a95a8',A:'#c8d0dc',k:'#4a5468'},frames:[['..k....k..','.kAk..kAk.','kAAAkkAAAk','kAAAAAAAAk','.kAAaaAAk.','.kAAAAAAk.','.kAAaaAAk.','.kAAAAAAk.','..kkkkkk..']]},
+  kask:{pal:{a:'#8a95a8',A:'#c8d0dc',k:'#4a5468',r:'#c0392b'},frames:[['....rr....','..kkrrkk..','.kAAAAAAk.','kAAAAAAAAk','kAaaaaaaAk','kAk....kAk','kAk....kAk','.k......k.']]},
+  cizme:{pal:{b:'#6b4325',B:'#a86a38',k:'#2a1a0e'},frames:[['..kkk.....','..kBk.....','..kBk.kkk.','..kBk.kBk.','.kBBk.kBk.','kBBBk.kBk.','kbbbkkBBk.','kkkk.kBBBk','.....kbbbk','.....kkkkk']]},
+  govde:{pal:{a:'#8a95a8',A:'#c8d0dc',k:'#4a5468'},frames:[['..k....k..','.kAk..kAk.','kAAAkkAAAk','kAAAAAAAAk','.kAAaaAAk.','.kAAAAAAk.','.kAAaaAAk.','.kAAAAAAk.','..kkkkkk..']]},
   tilsim:{pal:{k:'#3a2412',c:'#6fd3ff',C:'#e8fbff',y:'#e8b93c'},frames:[['....yy....','...y..y...','...y..y...','....yy....','...kcck...','..kcCCck..','..kcCCck..','...kcck...','....kk....']]},
 };
 export const SPR = { ...BASE_SPR, ...NEW_SPR, chest_tahta: BASE_SPR.chest, chest_demir: BASE_SPR.ichest, chest_altin: NEW_SPR.achest };
