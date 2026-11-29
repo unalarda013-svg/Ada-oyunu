@@ -15,6 +15,7 @@ import { Player } from './player.js';
 import { Monsters } from './monsters.js';
 import { Lighting } from './lighting.js';
 import { makeFx } from './fx.js';
+import { makeAudio } from './audio.js';
 import { initHud, updateHud, banner } from '../ui/hud.js';
 import { Panels } from '../ui/panels.js';
 import { renderGoals, renderTutorial, markDone } from '../ui/goals.js';
@@ -38,7 +39,8 @@ export class GameScene extends Phaser.Scene {
   create() {
     registerTextures(this);
     this.fx = makeFx(this);
-    this.sfx = () => {};
+    this.audio = makeAudio();
+    this.sfx = n => this.audio.sfx(n);
     this.rng = makeRng(Date.now() & 0xffffffff);
     this.boot();
     initHud();
@@ -51,6 +53,10 @@ export class GameScene extends Phaser.Scene {
     this.keys.K.on('down', () => this.panels.toggle('yetenek'));
     this.keys.ESC.on('down', () => { if (this.plotPreview) return this.cancelPlot(); this.panels.isOpen ? this.panels.close() : this.panels.open('menu'); });
     this.keys.E.on('down', () => !this.paused && this.landAction());
+    const muteBtn = document.getElementById('mute');
+    const showMute = () => { muteBtn.textContent = `♪ Ses: ${this.audio.muted ? 'kapalı' : 'açık'} (M)`; };
+    this.keys.M.on('down', () => { this.audio.toggle(); showMute(); });
+    muteBtn.onclick = () => { this.audio.toggle(); showMute(); }; showMute();
     this.cameras.main.setBounds(-TILE * 10, -TILE * 10, LAND_W * TILE + TILE * 20, LAND_H * TILE + TILE * 20);
     this.cameras.main.startFollow(this.player.spr, true, 0.12, 0.12);
     window.__ada = this.debugApi();
@@ -256,6 +262,7 @@ export class GameScene extends Phaser.Scene {
       renderGoals(st); renderTutorial(st);
     }
     this.updatePrompt();
+    this.audio.setMode(ph.name); this.audio.tick();
     if (this.plotPreview) this.plotPreview.g.setAlpha(0.55 + Math.sin(st.time * 6) * 0.25);
     if ((this.hudT = (this.hudT || 0) + dt) > 0.2) { this.hudT = 0; updateHud(st, this.stats, ph); }
   }
@@ -348,6 +355,7 @@ export class GameScene extends Phaser.Scene {
     const sc = this;
     return {
       get scene() { return sc; }, get state() { return sc.state; }, get land() { return sc.land; }, get stats() { return sc.stats; },
+      get muted() { return sc.audio.muted; },
       debugKillNearest() { const m = sc.monsters.list[0]; if (m) sc.killMonster(m); return !!m; },
     };
   }
