@@ -53,6 +53,10 @@ const NEW_SPR = {
     '.....mm.....','....mMMm....','...mMMMMm...','..mMyMMyMm..','..mMMMMMMm..','.mMMLMMMMMm.','.mMMMMMMMMm.','mMMMLMMMMMMm','mMMMMMMMMMMm','.mMmMmMmMmm.','..s.......s.'],[
     '.....mm.....','....mMMm....','...mMMMMm...','..mMyMMyMm..','..mMMMMMMm..','.mMMLMMMMMm.','.mMMMMMMMMm.','mMMMLMMMMMMm','mMMMMMMMMMMm','.mmMmMmMmMm.','.s.......s..']]},
   orb:{pal:{y:'#7fffd4',w:'#ffffff'},frames:[['.yy.','ywwy','ywwy','.yy.']]},
+  fener:{pal:{k:'#2a2030',w:'#eae4d8',W:'#c8c0b4',r:'#c0392b',R:'#8e2a20',y:'#fff0a0',Y:'#ffb02e',g:'#4a5468',G:'#6a7488',d:'#3a3448'},frames:[[
+    '.....kk.....','....kRRk....','...kRRRRk...','..kkkkkkkk..','..kyYyyYyk..','..kyyYYyyk..','..kkkkkkkk..','.kkkkkkkkkk.','...kwwwWk...','...kwwwWk...','...krrrRk...','...krrrRk...','..kwwwwwWk..','..kwwkkwWk..','..kwwkkwWk..','..krrrrrRk..','..krrrrrRk..','..kwwwwwWk..','.kwwwwwwwWk.','.kwwwkkwwWk.','.kwwwkkwwWk.','.krrrrrrrRk.','.krrrrrrrRk.','kwwwwwwwwwWk','kwwwwkkwwwWk','gGGGGGGGGGGg','gGGgGGGGgGGg','.gggggggggg.']]},
+  fener_off:{pal:{k:'#2a2030',w:'#eae4d8',W:'#c8c0b4',r:'#c0392b',R:'#8e2a20',y:'#4a4458',Y:'#3a3448',g:'#4a5468',G:'#6a7488',d:'#3a3448'},frames:[[
+    '.....kk.....','....kRRk....','...kRRRRk...','..kkkkkkkk..','..kyYyyYyk..','..kyyYYyyk..','..kkkkkkkk..','.kkkkkkkkkk.','...kwwwWk...','...kwwwWk...','...krrrRk...','...krrrRk...','..kwwwwwWk..','..kwwkkwWk..','..kwwkkwWk..','..krrrrrRk..','..krrrrrRk..','..kwwwwwWk..','.kwwwwwwwWk.','.kwwwkkwwWk.','.kwwwkkwwWk.','.krrrrrrrRk.','.krrrrrrrRk.','kwwwwwwwwwWk','kwwwwkkwwwWk','gGGGGGGGGGGg','gGGgGGGGgGGg','.gggggggggg.']]},
   achest:{pal:{k:'#4a2c06',B:'#ffd86a',b:'#e0a020',y:'#fff3b0'},frames:[[
     '.kkkkkkkkkk.','kBBBBBBBBBBk','kBbbbbbbbbBk','kyyyyyyyyyyk','kBBBByyBBBBk','kbbbbyybbbbk','kBBBBBBBBBBk','kbbbbbbbbbbk','.kkkkkkkkkk.']]},
   bakir:{pal:{k:'#5a3a24',o:'#c8743a',O:'#f0a060'},frames:[['..........','...kkkk...','..kooOok..','.kooOOook.','.kooooook.','.kkooookk.','..kkkkkk..','..........']]},

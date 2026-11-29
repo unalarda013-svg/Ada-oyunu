@@ -72,6 +72,21 @@ export class GameScene extends Phaser.Scene {
     window.__ada = this.debugApi();
     if (raw && !saved) banner('Kayıt okunamadı, yeni oyun başladı', '#ff8a9a');
     else banner(saved ? 'Tekrar hoş geldin' : 'Ada', '#ffe08a');
+    if (!saved && CONFIG.intro) this.playIntro();
+  }
+
+  // Giriş sahnesi oyunun üstünde oynar; bu sırada oyun ve arayüz durur.
+  playIntro() {
+    if (this.scene.isActive('intro')) return;
+    this.paused = true; this.input.keyboard.enabled = false; this.input.enabled = false;
+    document.getElementById('ui').style.visibility = 'hidden';
+    this.scene.launch('intro', { onDone: () => this.endIntro() }); this.scene.bringToTop('intro');
+  }
+  endIntro() {
+    this.scene.stop('intro');
+    this.input.keyboard.enabled = true; this.input.enabled = true; this.input.keyboard.resetKeys();
+    document.getElementById('ui').style.visibility = '';
+    this.state.introSeen = true; this.paused = false; this.save();
   }
 
   save() { if (this.resetting) return; try { localStorage.setItem(CONFIG.saveKey, serialize(this.state, this.land)); } catch {} }

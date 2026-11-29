@@ -9,7 +9,7 @@ export function newState(seed) {
     equipped: { silah: null, kask: null, govde: null, cizme: null, tilsim1: null, tilsim2: null }, bag: [],
     level: 1, xp: 0, sp: 0, skills: {},
     purchases: 0, landCells: null, torches: [],
-    goalsDone: [], tutorialStep: 0,
+    goalsDone: [], tutorialStep: 0, introSeen: false,
     hp: 100, kills: 0, nightsSurvived: 0, chestsOpened: 0,
   };
 }

@@ -41,6 +41,7 @@ export async function openGame(query = '?hizli') {
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|Failed to load resource/.test(m.text())) errors.push(m.text()); });
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  if (!/giris/.test(query)) query += (query ? '&' : '?') + 'girisyok'; // giriş sahnesi testleri takmasın
   await page.goto(url + query);
   await page.waitForFunction(() => window.__ada && window.__ada.state, null, { timeout: 15000 });
   await page.waitForTimeout(500);

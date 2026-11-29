@@ -1,0 +1,28 @@
+// Giriş sahnesi: yeni oyunda oynar, tuşla geçilir, tekrar açılmaz; menüden yeniden izlenir.
+import { openGame } from './smoke.mjs';
+const { page, errors, close } = await openGame('?hizli&giris');
+const fail = [];
+const ev = f => page.evaluate(f);
+const introOn = () => ev(() => window.__game.scene.isActive('intro'));
+await page.waitForTimeout(500);
+if (!(await introOn())) fail.push('yeni oyunda giriş açılmadı');
+if (!(await ev(() => window.__ada.scene.paused))) fail.push('giriş sırasında oyun duraklamadı');
+const gone = () => page.waitForFunction(() => !window.__game.scene.isActive('intro'), null, { timeout: 8000 }).then(() => true, () => false);
+await page.waitForTimeout(1500);
+await page.keyboard.press('x');
+if (!(await gone())) fail.push('tuşla geçilmedi');
+const s1 = await ev(() => ({ p: window.__ada.scene.paused, seen: window.__ada.state.introSeen }));
+if (s1.p || !s1.seen) fail.push('girişten sonra durum ' + JSON.stringify(s1));
+await page.reload(); await page.waitForFunction(() => window.__ada && window.__ada.state, null, { timeout: 15000 }); await page.waitForTimeout(500);
+if (await introOn()) fail.push('yenileyince giriş tekrar açıldı');
+await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+await page.click('[data-act=intro]').catch(() => fail.push('menüde giriş düğmesi yok')); await page.waitForTimeout(1500);
+if (!(await introOn())) fail.push('menüden giriş açılmadı');
+await page.mouse.click(400, 300);
+if (!(await gone())) fail.push('tıkla geçilmedi');
+if (await ev(() => window.__ada.scene.paused)) fail.push('menüden izledikten sonra oyun duraklı kaldı');
+await page.screenshot({ path: '/tmp/claude-0/-home-user-Ada-oyunu/38b4f04a-87e3-5930-94cf-b250e0505a53/scratchpad/after-intro.png' });
+await close();
+if (errors.length) fail.push('hatalar: ' + errors.join(' | '));
+console.log(fail.length ? 'FAIL ' + fail.join('; ') : 'OK');
+process.exit(fail.length ? 1 : 0);
