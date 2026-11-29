@@ -50,7 +50,12 @@ Yeni oturum: önce bunu, sonra `CLAUDE.md` ve tasarım belgesini oku. Kullanıc�
 5. Eşya (yapı) yerleştirme geliştirilsin: hayalet önizleme ile oyuncu yerini seçsin.
 6. Görseller indirilen Kenney çizimleriyle yenilenecek.
 
-## Sıradaki adımlar
+## Sürüm 3 durumu (son oturum)
+- Tasarım yazıldı: `docs/superpowers/specs/2026-11-29-surum-3-design.md`. Teslim üç adım: 3a ekran+inşa, 3b dünya, 3c savaş+karakter.
+- Kullanıcı kararları: yerleştirme **fare** ile; para birimi **Altın** (gök taşı nadir malzeme olarak kalır); tüccar alım-satım yapar; kazma kademesi madeni belirler (kristal demir kazma ister), balta hız (en üst kademe tek vuruş), kılıç hasar. Dünya 3b'de sıfırlanır, oyuncu ilerlemesi korunur (itiraz gelmedi).
+- Kullanıcı "bu oturumda sadece kaydedelim, kota sıfırlanınca bütün sürümleri çıkartırız" dedi. **Yeni oturumda:** tasarım onayını kısaca teyit et → writing-plans (3a) → uygula → link → 3b → 3c.
+
+## Sıradaki adımlar (genel)
 1. Kullanıcının "çok basit" açıklamasını dinle (brainstorming becerisi).
 2. Tasarım belgesini güncelle (Sürüm 3), onay al.
 3. writing-plans → executing-plans, TDD, sonunda bağımsız inceleme; oynanabilir link ver.

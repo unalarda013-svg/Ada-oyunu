@@ -84,7 +84,15 @@ Başarı: Oyuncu adayı kendi kurduğunu hissetsin, savaş beceri istesin, ekran
    - Toplam kaynak sayısı, sahip olunan kara büyüklüğüne bağlı bir üst sınırı geçmez.
 7. **Kenney çizimleri.** Zemin (çimen, kumlu kıyı geçişleri), ağaçlar, çalılar, süs öğeleri ve çit için Kenney Tiny Town/Farm karoları kullanılır. Deniz ve kıyı köpüğü bizim çizimimizdir. Ölçek: 16 px karo, büyütülmüş, keskin piksel.
 8. **Mini harita** envanter düğmesinin altında, sağ üstte durur. Karayı, hayalet parçaları, oyuncuyu ve (varsa) tüccarı gösterir.
-9. **Kayıt:** sürüm 3 kayıt biçimi. Sürüm 2 kaydı yeni dünya biçimine çevrilemez. Bu yüzden eski kayıt bulunursa "Yeni sürüm: dünya yeniden kuruldu" denir ve dünya sıfırlanır. Oyuncunun seviyesi, yetenekleri, aletleri ve eşyaları korunur *(bizim kararımız)*.
+9. **Para: Altın** *(kullanıcı)*. Gök taşı para olmaktan çıkar.
+   - Altın kazanma: canavar kesmek (seçkin daha çok), sandık, tüccara satış (3c), görevler (Sürüm 4).
+   - Toprak parçaları altınla alınır.
+   - Gök taşı, kristal kayadan düşen nadir malzeme olarak kalır (ileride güçlü eşya yapımında kullanılır).
+10. **Alet kademeleri anlamlı olur** *(kullanıcı)*:
+   - **Kazma:** hem hız hem kademe. Her maden belli bir kazma ister: taş (tahta kazma), bakır (taş kazma), demir (bakır kazma), kristal/gök taşı (demir kazma; "bakır kazmayla kazılmasın, daha yüksek kazmayla kazılsın"). Yetersiz kazmayla vurunca "Daha iyi kazma gerekli" yazar. Bu yüzden 3b'de demir cevheri ve demir külçe eklenir, demir aletlerin kilidi açılır.
+   - **Balta:** sadece hız; en üst kademe balta ağacı tek vuruşta keser.
+   - **Kılıç:** hasar.
+11. **Kayıt:** sürüm 3 kayıt biçimi. Sürüm 2 kaydı yeni dünya biçimine çevrilemez. Bu yüzden eski kayıt bulunursa "Yeni sürüm: dünya yeniden kuruldu" denir ve dünya sıfırlanır. Oyuncunun seviyesi, yetenekleri, aletleri ve eşyaları korunur *(bizim kararımız)*.
 
 ## Adım 3c: Savaş ve karakter
 
@@ -112,8 +120,8 @@ Başarı: Oyuncu adayı kendi kurduğunu hissetsin, savaş beceri istesin, ekran
 6. **Hasar sayıları** vurulan şeyin üstünden yükselip kaybolur; kritik vuruşlar daha büyük görünür. **Ganimet akışı:** düşen kaynaklar ve eşyalar kısa bir süre sonra oyuncuya doğru süzülür.
 7. **Gezgin tüccar.**
    - Yaklaşık 2-3 günde bir, gündüz kıyıya bir sandalla gelir ve akşam olunca gider. Geldiğinde bir uyarı çıkar; mini haritada da görünür.
-   - Gök taşıyla rastgele 3-4 şey satar: eşya (çoğu nadir ya da destansı), nadir kaynak, meşale destesi.
-   - Tüccar eşya satın almaz; çantadaki "Sat" düğmesi korunur *(bizim kararımız)*.
+   - Altınla rastgele 3-4 şey satar: eşya (çoğu nadir ya da destansı), nadir kaynak, meşale destesi.
+   - **Alım da yapar** *(kullanıcı)*: eşya ve fazla kaynak satılabilir. Çantadaki "Sat" düğmesi bu adımda kalkar; satış sadece tüccara olur.
 
 ## Hedef olmayanlar (Sürüm 3)
 
