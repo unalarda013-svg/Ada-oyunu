@@ -35,6 +35,7 @@ export async function openGame(query = '?hizli') {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { page, errors, close } = await openGame();
   const x0 = await page.evaluate(() => window.__ada.scene.player.x);
+  const t0 = await page.evaluate(() => window.__ada.state.time);
   await page.keyboard.down('ArrowLeft'); await page.waitForTimeout(600); await page.keyboard.up('ArrowLeft');
   const x1 = await page.evaluate(() => window.__ada.scene.player.x);
   await page.keyboard.press('Space'); await page.waitForTimeout(400);
@@ -42,7 +43,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await close();
   const fail = [];
   if (!(x1 < x0)) fail.push('oyuncu sola yürümedi');
-  if (!(t > 40)) fail.push('zaman ilerlemedi');
+  if (!(t > t0)) fail.push('zaman ilerlemedi');
   if (errors.length) fail.push('hatalar: ' + errors.join(' | '));
   console.log(fail.length ? 'FAIL ' + fail.join('; ') : 'OK');
   process.exit(fail.length ? 1 : 0);
