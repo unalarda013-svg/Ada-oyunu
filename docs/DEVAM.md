@@ -31,7 +31,8 @@ Yeni oturum: önce bunu, sonra `CLAUDE.md` ve tasarım belgesini oku. Kullanıc�
    - Kilitli topraklar için önerildi: denizin üstünde silik "hayalet kara" görünsün, satın alınınca denizden yükselsin (önceki kararla uyumlu). Kullanıcı "bence de" dedi (onaylandı).
    - Ekranda tuş açıklamaları olmasın (altta "K ..." gibi yazılar kalksın). ESC'ye basınca açılan bir menüde "Oynanış" sekmesi tüm tuşları ve anlatımı göstersin.
    - Karakter "kâğıt gibi" görünüyor: daha belirgin, daha hoş, kendine özgü bir karakter olmalı.
-   - Bizim önerilerimiz kullanıcıya soruldu (cevap bekleniyor): kuşanılan zırh/silahın karakterde görünmesi; saldırısını önceden belli eden canavarlar + parlayan "seçkin" canavar; hasar sayıları ve oyuncuya doğru akan ganimet; geniş harita için mini harita.
+   - Bizim önerilerimiz **onaylandı**: kuşanılan zırh/silahın karakterde görünmesi; saldırısını önceden belli eden canavarlar + parlayan "seçkin" canavar; hasar sayıları ve oyuncuya doğru akan ganimet; mini harita.
+   - Daha fazla öneri istendi; sunulanlar (cevap bekleniyor, kapsam büyüdüğü için bir kısmı Sürüm 4'e kalabilir): kızıl ay gecesi (birkaç gecede bir güçlü canavar/boss), kıyıdan balık tutma, depo sandığı, kendini gösteren başarımlar/koleksiyon defteri.
    - Sıradaki adım: başka istek yoksa Sürüm 3 tasarımını belgeye yazıp onaya sun.
    - "Daha çok şey var, aklıma gelince söylerim."
 2. Satın alınan toprak çok büyük: her alım ≈ şimdikinin 1/4'ü olsun; 4 küçük parça birleşip büyük bir kara oluştursun.
