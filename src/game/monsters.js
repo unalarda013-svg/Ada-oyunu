@@ -1,5 +1,6 @@
 import { MONSTERS } from '../data/monsters.js';
 import { TILE, S } from './world.js';
+import { stepToward } from '../logic/move.js';
 // Canavar davranışı: oyuncuya yürür, ışıkta yavaşlar; Sis Büyücüsü uzaktan küre atar.
 export class Monsters {
   constructor(scene) { this.scene = scene; this.list = []; this.orbs = []; this.spawnT = 0; }
@@ -11,7 +12,8 @@ export class Monsters {
     this.list.push(m); this.scene.fx.burst(x, y - TILE * 0.3, 0x6a52b0, 8); return m;
   }
   frame(m) { return (m.type === 'golge' ? 'gloom' : m.type) + (Math.floor(m.anim) % 2); }
-  update(dt, player, lit, onHitPlayer) {
+  update(dt, player, lit, onHitPlayer, walkable = () => true) {
+    const go = (m, tx, ty, dist) => { const q = stepToward(m.x, m.y, tx, ty, dist, (x, y) => walkable(x, y - TILE * 0.2)); m.x = q.x; m.y = q.y; };
     for (const m of this.list) {
       if (m.dead) continue;
       const M = MONSTERS[m.type]; m.cd -= dt; m.flash -= dt; m.anim += dt * 4;
@@ -19,10 +21,10 @@ export class Monsters {
       const sp = M.speed * TILE * (lit(m.x, m.y) ? 0.6 : 1);
       if (M.ranged) {
         const want = M.ranged * TILE;
-        if (d > want + TILE * 0.5) { m.x += dx / d * sp * dt; m.y += dy / d * sp * dt; }
-        else if (d < want - TILE) { m.x -= dx / d * sp * dt * 0.7; m.y -= dy / d * sp * dt * 0.7; }
+        if (d > want + TILE * 0.5) go(m, player.x, player.y, sp * dt);
+        else if (d < want - TILE) go(m, m.x - dx, m.y - dy, sp * dt * 0.7);
         if (m.cd <= 0 && d < want + TILE * 2) { m.cd = 2; this.shoot(m, player); }
-      } else if (d > TILE * 0.7) { m.x += dx / d * sp * dt; m.y += dy / d * sp * dt; }
+      } else if (d > TILE * 0.7) go(m, player.x, player.y, sp * dt);
       else if (m.cd <= 0) { m.cd = 1; onHitPlayer(M.dmg * (1 + 0.1 * m.day), m); }
       m.img.setPosition(m.x, m.y).setDepth(m.y).setTexture(this.frame(m)).setFlipX(player.x < m.x);
       if (m.flash > 0) m.img.setTintFill(0xffffff); else m.img.clearTint();

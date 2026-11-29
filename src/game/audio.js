@@ -1,3 +1,4 @@
+import { notesDue } from '../logic/music.js';
 // Kodla üretilen sesler (dosya yok). Tarayıcı kuralı: ses ilk tuşa basınca başlar.
 const KEY = 'ada-oyunu-ses';
 export function makeAudio() {
@@ -41,12 +42,14 @@ export function makeAudio() {
   const DAY = [392, 440, 523, 587, 659, 784], NIGHT = [196, 220, 247, 294, 330];
   const tick = () => {
     if (!ctx || muted) return;
-    while (nextNote < ctx.currentTime + 0.3) {
-      const night = mode !== 'gun', scale = night ? NIGHT : DAY, beat = night ? 0.9 : 0.42;
+    const night = mode !== 'gun', scale = night ? NIGHT : DAY, beat = night ? 0.9 : 0.42;
+    const due = notesDue(nextNote, ctx.currentTime, beat, 0.3);
+    for (const at of due.times) { nextNote = at;
       if (Math.random() < (night ? 0.45 : 0.7)) tone(scale[Math.floor(Math.random() * scale.length)] * (step % 8 === 0 ? 0.5 : 1), night ? 1.2 : 0.35, night ? 'sine' : 'triangle', night ? 0.12 : 0.09, 0, musicGain, nextNote - ctx.currentTime);
       if (step % 8 === 0) tone(scale[0] / 2, night ? 2.5 : 1.4, 'sine', 0.1, 0, musicGain, nextNote - ctx.currentTime);
-      nextNote += beat; step++;
+      step++;
     }
+    nextNote = due.next;
   };
   return {
     sfx(name) { if (!muted) SFX[name]?.(); },

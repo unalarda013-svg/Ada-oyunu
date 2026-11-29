@@ -44,3 +44,18 @@ const COSTS = [3, 5, 8, 12, 16, 21, 27, 34, 42, 50];
 export const plotCost = n => ({ gem: n < COSTS.length ? COSTS[n] : 50 + (n - COSTS.length + 1) * 10 });
 export const plotSize = n => Math.min(70, 34 + n * 3);
 export function applyPlot(land, tiles) { for (const t of tiles) land.cells[idx(t.tx, t.ty)] = 1; }
+// Dünya koordinatındaki noktayı en yakın kara karesinin ortasına taşır (zaten karadaysa aynen döner).
+export function nearestLand(land, x, y, tile) {
+  const tx = Math.floor(x / tile), ty = Math.floor(y / tile);
+  if (isLand(land, tx, ty)) return { x, y };
+  for (let r = 1; r < 12; r++) {
+    let best = null;
+    for (let oy = -r; oy <= r; oy++) for (let ox = -r; ox <= r; ox++) {
+      if (Math.max(Math.abs(ox), Math.abs(oy)) !== r || !isLand(land, tx + ox, ty + oy)) continue;
+      const c = { x: (tx + ox + 0.5) * tile, y: (ty + oy + 0.5) * tile }, d = Math.hypot(c.x - x, c.y - y);
+      if (!best || d < best.d) best = { ...c, d };
+    }
+    if (best) return { x: best.x, y: best.y };
+  }
+  return { x, y };
+}

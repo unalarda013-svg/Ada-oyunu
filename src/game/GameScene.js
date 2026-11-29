@@ -21,7 +21,8 @@ import { initHud, updateHud, banner } from '../ui/hud.js';
 import { Panels } from '../ui/panels.js';
 import { renderGoals, renderTutorial, markDone } from '../ui/goals.js';
 import { checkGoals, tutorialAdvance } from '../logic/goals.js';
-import { coastCandidates, generatePlot, plotCost, plotSize } from '../logic/land.js';
+import { coastCandidates, generatePlot, plotCost, plotSize, nearestLand } from '../logic/land.js';
+import { choosePlotContent } from '../logic/plotcontent.js';
 import { STRUCTURES } from '../data/items.js';
 
 // Başlangıç adası herkes için aynı (sabit tohum); sonraki topraklar oyunun kendi tohumuyla.
@@ -77,7 +78,7 @@ export class GameScene extends Phaser.Scene {
     if (!this.state.resNodes) this.state.resNodes = this.startResources();
     this.world = new World(this, this.land);
     this.res = []; this.pickups = [];
-    for (const n of this.state.resNodes) this.addRes(n.k, n.tx, n.ty);
+    for (const n of this.state.resNodes) { const r = this.addRes(n.k, n.tx, n.ty, n); if (n.dead) { r.dead = true; r.regrow = n.regrow || 45; r.img.setTexture(RES_DEF[n.k].dead + '0'); } }
     const c = tileToWorld(48, 36);
     this.camp = { x: c.x, y: c.y };
     this.fire = this.add.image(c.x, c.y + TILE * 0.3, 'fire0').setScale(S).setOrigin(0.5, 1).setDepth(c.y);
@@ -88,6 +89,7 @@ export class GameScene extends Phaser.Scene {
     this.lighting = new Lighting(this);
     this.atkCD = 0; this.hitCD = 0; this.wasNight = false; this.warned = false;
     this.refreshStats();
+    if (!(this.state.hp > 0)) this.state.hp = this.stats.maxHp;
   }
 
   startResources() {
@@ -108,10 +110,10 @@ export class GameScene extends Phaser.Scene {
     return !nodes.some(o => Math.hypot(o.tx - tx, o.ty - ty) < 1.5);
   }
 
-  addRes(k, tx, ty) {
+  addRes(k, tx, ty, saved = null) {
     const p = tileToWorld(tx, ty), d = RES_DEF[k];
     const img = this.add.image(p.x, p.y + TILE * 0.4, k + '0').setScale(S).setOrigin(0.5, 1).setDepth(p.y + TILE * 0.4);
-    const node = { k, tx, ty, x: p.x, y: p.y + TILE * 0.4, img, hp: d.hp, max: d.hp, r: d.r * TILE, dead: false, regrow: 0 };
+    const node = { k, tx, ty, x: p.x, y: p.y + TILE * 0.4, img, hp: d.hp, max: d.hp, r: d.r * TILE, dead: false, regrow: 0, saved };
     this.res.push(node); return node;
   }
 
@@ -149,9 +151,10 @@ export class GameScene extends Phaser.Scene {
     this.fx.text(x, y - TILE * 1.2, item.ad, col);
   }
   applyDrop(d, x, y) {
+    ({ x, y } = nearestLand(this.land, x, y - TILE * 0.2, TILE)); y += TILE * 0.2;
     if (d.kind === 'res') this.give(d.res, d.n, x, y);
     else if (d.kind === 'chest') this.dropChest(x, y, d.chest);
-    else if (d.kind === 'equip') this.dropEquip(x + TILE * 0.4, y, d.item);
+    else if (d.kind === 'equip') { const q = this.world.isWalkable(x + TILE * 0.4, y - TILE * 0.2) ? x + TILE * 0.4 : x; this.dropEquip(q, y, d.item); }
   }
   collect(p) {
     p.dead = true; p.img.destroy();
@@ -196,8 +199,9 @@ export class GameScene extends Phaser.Scene {
   die() {
     banner('Bayıldın! Kampta uyandın, biraz eşya kaybettin.', '#ff8a9a');
     this.state.inv.odun = Math.floor(this.state.inv.odun * 0.7); this.state.inv.tas = Math.floor(this.state.inv.tas * 0.7);
+    this.state.hp = this.stats.maxHp; this.player.rollT = 0.6; // hemen iyileş, kısa süre dokunulmaz (kayıt asla 0 canla yazılmaz)
     this.cameras.main.fadeOut(400, 0, 0, 0);
-    this.time.delayedCall(450, () => { this.player.setPos(this.camp.x, this.camp.y + TILE * 1.5); this.state.hp = this.stats.maxHp; this.cameras.main.fadeIn(500); });
+    this.time.delayedCall(450, () => { this.player.setPos(this.camp.x, this.camp.y + TILE * 1.5); this.cameras.main.fadeIn(500); });
   }
   killMonster(m) {
     this.monsters.kill(m); this.state.kills++;
@@ -229,14 +233,15 @@ export class GameScene extends Phaser.Scene {
         this.atkCD = 0.45 / this.stats.attackSpeed;
         const dmg = this.stats.damage * toolPower(st, 'kilic');
         foe.hp -= dmg; foe.flash = 0.1; this.sfx('hit');
-        const a = Math.atan2(foe.y - p.y, foe.x - p.x); foe.x += Math.cos(a) * TILE * 0.3; foe.y += Math.sin(a) * TILE * 0.3;
+        const a = Math.atan2(foe.y - p.y, foe.x - p.x), kx = foe.x + Math.cos(a) * TILE * 0.3, ky = foe.y + Math.sin(a) * TILE * 0.3; if (this.world.isWalkable(kx, ky - TILE * 0.2)) { foe.x = kx; foe.y = ky; }
         this.slash(p.x, p.y - TILE * 0.5, a); this.fx.text(foe.x, foe.y - TILE * 1.1, String(Math.round(dmg)), '#ffffff', 14);
         if (foe.hp <= 0) this.killMonster(foe);
       }
     } else if (this.hitCD <= 0) this.gatherTick();
     for (const r of this.res) if (r.dead) {
       r.regrow -= dt;
-      if (r.regrow <= 0 && Math.hypot(r.x - p.x, r.y - p.y) > TILE * 1.5) { r.dead = false; r.hp = r.max; r.img.setTexture(r.k + '0').setAlpha(0); this.tweens.add({ targets: r.img, alpha: 1, duration: 600 }); }
+      if (r.saved) r.saved.regrow = Math.max(0, r.regrow);
+      if (r.regrow <= 0 && Math.hypot(r.x - p.x, r.y - p.y) > TILE * 1.5) { r.dead = false; if (r.saved) r.saved.dead = false; r.hp = r.max; r.img.setTexture(r.k + '0').setAlpha(0); this.tweens.add({ targets: r.img, alpha: 1, duration: 600 }); }
     }
     for (const q of this.pickups) if (!q.dead && Math.hypot(q.x - p.x, q.y - p.y) < TILE * 0.8) this.collect(q);
     this.pickups = this.pickups.filter(q => !q.dead);
@@ -254,7 +259,7 @@ export class GameScene extends Phaser.Scene {
     if (ph.name === 'gun' && this.wasNight) { this.monsters.clearAll(); st.nightsSurvived++; banner('Sabah oldu', '#ffe08a'); this.warned = false; }
     if (ph.name === 'gun' && !this.warned && ph.cycleT > CONFIG.day.day - 20) { this.warned = true; banner('Akşam yaklaşıyor, meşale dik!', '#ffb02e'); }
     this.wasNight = ph.name === 'gece';
-    this.monsters.update(dt, p, (x, y) => this.lit(x, y), d => this.hurtPlayer(d));
+    this.monsters.update(dt, p, (x, y) => this.lit(x, y), d => this.hurtPlayer(d), (x, y) => this.world.isWalkable(x, y));
     if (ph.name === 'gun' && st.hp > 0 && st.hp < this.stats.maxHp) st.hp = Math.min(this.stats.maxHp, st.hp + dt * 2);
 
     const fr = Math.floor(st.time * 6) % 2;
@@ -324,16 +329,12 @@ export class GameScene extends Phaser.Scene {
     this.world.risePlot(pv.tiles, () => { this.populatePlot(pv.tiles, pv.rng); this.save?.(); });
   }
   populatePlot(tiles, rng) {
-    const want = { tree: 4 + Math.floor(rng() * 4), rock: 2 + Math.floor(rng() * 3), copper: Math.floor(rng() * 3), crystal: rng() < 0.5 ? 1 : 0 };
-    if (this.state.purchases === 1) want.copper = Math.max(1, want.copper);
-    const nodes = this.state.resNodes, p = this.player;
-    for (const [k, n] of Object.entries(want)) for (let i = 0, tries = 0; i < n && tries < 80; tries++) {
-      const t = tiles[Math.floor(rng() * tiles.length)];
-      const w = tileToWorld(t.tx, t.ty);
-      if (!this.freeTile(t.tx, t.ty, nodes) || Math.hypot(w.x - p.x, w.y - p.y) < TILE * 1.2) continue;
-      nodes.push({ k, tx: t.tx, ty: t.ty }); const node = this.addRes(k, t.tx, t.ty);
-      node.img.setAlpha(0); this.tweens.add({ targets: node.img, alpha: 1, duration: 500, delay: i * 60 }); i++;
-    }
+    const p = this.player;
+    const away = (tx, ty) => { const w = tileToWorld(tx, ty); return Math.hypot(w.x - p.x, w.y - p.y) >= TILE * 1.2; };
+    choosePlotContent(this.land, tiles, this.state.resNodes, rng, this.state.purchases, away).forEach((n, i) => {
+      this.state.resNodes.push(n); const node = this.addRes(n.k, n.tx, n.ty, n);
+      node.img.setAlpha(0); this.tweens.add({ targets: node.img, alpha: 1, duration: 500, delay: i * 60 });
+    });
   }
   newGame() { this.resetting = true; try { localStorage.removeItem(CONFIG.saveKey); } catch {} location.reload(); }
 
@@ -347,7 +348,7 @@ export class GameScene extends Phaser.Scene {
     this.tweens.add({ targets: r.img, x: r.x + (Math.random() < 0.5 ? -1 : 1) * S * 2, duration: 50, yoyo: true });
     this.fx.burst(r.x, r.y - TILE * (r.k === 'tree' ? 0.8 : 0.4), { tree: 0x5bb04a, crystal: 0x6fd3ff, copper: 0xf0a060, rock: 0xb8b8c6 }[r.k], 4);
     if (r.hp > 0) return;
-    r.dead = true; r.regrow = 45; r.img.setTexture(def.dead + '0');
+    r.dead = true; r.regrow = 45; r.img.setTexture(def.dead + '0'); if (r.saved) { r.saved.dead = true; r.saved.regrow = 45; }
     const extra = n => n + (this.rng() < this.stats.extraYield % 1 ? 1 : 0) + Math.floor(this.stats.extraYield);
     if (r.k === 'tree') { this.give('odun', extra(3), r.x, r.y); if (this.rng() < 0.08 + this.stats.gemChance) this.give('gem', 1, r.x, r.y); if (this.rng() < 0.3) this.give('lif', 1, r.x, r.y); }
     if (r.k === 'rock') this.give('tas', extra(2), r.x, r.y);
