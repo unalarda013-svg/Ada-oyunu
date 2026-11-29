@@ -1,0 +1,144 @@
+# Ada oyunu: Sürüm 3 tasarımı
+
+Tarih: 2026-11-29 · Durum: kullanıcı onayı bekliyor · Ana belge: `2026-11-29-ada-oyunu-design.md` (oradaki kararlar geçerli)
+
+## Neden
+
+Kullanıcı Sürüm 2'yi oynadı ve "çok basit" buldu. Açıklaması şöyle:
+- Yapılar ve meşale oyuncunun dibine kendiliğinden konuyor; yerini oyuncu seçmeli.
+- Her şey her yerde üretilebiliyor; ileri üretimler tezgâha, eritme ise fırına yakınken yapılabilmeli.
+- Canavarlar basit; farklı tarzda canavarlar lazım.
+- Kaynaklar çok sık, ada kalabalık. Kırılan kaynak hep aynı yerde yeniden çıkıyor; başka bir yerde çıkmalı.
+- Ekranın altı karışık. Tuş açıklamaları ekranda durmasın, ESC menüsünde "Oynanış" sekmesinde görünsün. Sağ üstte "I" yazan bir envanter düğmesi olsun; envanter büyük olsun ve zırh bölmeleri olsun.
+- Ara sıra bir tüccar gelsin ve bir şeyler satsın.
+- Karakter "kâğıt gibi" görünüyor; belirgin, hoş, kendine özgü bir karakter olmalı.
+- Satın alınan toprak çok büyük; her parça yaklaşık şimdikinin dörtte biri olsun, küçük parçalar birleşip büyük karayı oluştursun. Harita daha geniş olsun.
+- Vuruş daha tatmin edici olsun.
+- Adada alınamayan yerler olsun: (a) henüz alınmamış topraklar önceden görünsün, (b) ada içinde yürünemeyen doğal bölgeler olsun.
+- Işıklandırmayı çok beğeniyor; korunacak.
+
+Bizim önerdiğimiz ve kullanıcının onayladığı ekler: kuşanılan eşyalar karakterin üstünde görünsün; canavarlar saldırmadan önce belli etsin, ara sıra parlayan seçkin canavar çıksın; hasar sayıları çıksın ve ganimet oyuncuya doğru aksın; mini harita olsun.
+
+Başarı: Oyuncu adayı kendi kurduğunu hissetsin, savaş beceri istesin, ekran sade ve şık görünsün. Kullanıcının ölçütü: "oynadıkça oynayası geliyor".
+
+## Yaklaşımlar ve seçim
+
+- **Teslim:** (A) her şey tek sürümde, (B) üç küçük adımda, her adımın sonunda oynanabilir link. **B seçildi** *(kullanıcı)*. Gerekçe: erken geri bildirim alınır, kullanım sınırına takılınca iş yarıda kalmaz.
+- **Hayalet topraklar:** Şu an toprak, oyuncunun durduğu kıyıda rastgele büyüyor; bu yöntemle önceden gösterilemez. Bunun yerine deniz oyun başında tohumla küçük parçalara bölünür. Tek mantıklı yol budur *(bizim kararımız, kullanıcıya söylendi)*.
+- **Karakter:** Kenney karakterleri tek kare ve küçük; yürümüyor, üstlerine eşya giydirilemiyor. Karakteri kendimiz çiziyoruz (Kenney tarzıyla uyumlu). Canavarlar ve çevre için Kenney çizimleri kullanılıyor *(kullanıcı onayladı)*.
+
+## Adım 3a: Ekran ve inşa
+
+1. **Sade ekran.** Alttaki tuş şeridi (`#keys`), ses düğmesi ve ayrı öğretici kutusu kalkar. Ekranda yalnızca şunlar kalır:
+   - sol üst: can, seviye/XP, küçük kaynak sayaçları
+   - üst orta: gün/gece göstergesi
+   - sağ üst: üzerinde "I" yazan envanter düğmesi (tıklanabilir)
+   - sağda: hedef paneli
+   - gerektiğinde: bağlama bağlı küçük bir istem ("E: toprak yükselt"), ilgili şeyin yakınında ya da ortada küçük olarak
+2. **ESC menüsü** oyunu duraklatır ve sekmeleri vardır:
+   - **Devam**
+   - **Oynanış:** tüm tuşlar ve kısa "nasıl oynanır"
+   - **Ayarlar:** ses açık/kapalı (M kısayolu da çalışmaya devam eder)
+   - **Yeni oyun:** onay ister
+3. **Hedef paneli ve öğretici birleşir** *(kullanıcı onayladı)*. İlk dakikalarda panel, sıradaki adımı ve gereken tuşu gösterir. Ayrı öğretici kutusu kalkar. Ada görevleri gelince (Sürüm 4+) panel kaldırılabilir.
+4. **Büyük envanter (I).**
+   - Sol tarafta karakter ve kuşanma yuvaları: Silah, Kask, Göğüslük, Çizme, 2 Tılsım. Eski "Zırh" yuvası Göğüslük olur.
+   - Sağ tarafta kaynakları ve eşyaları gösteren ızgara (40 yuva), altında toplam güç bilgisi (hasar, zırh, can).
+   - Eşyaya tıklayınca kuşanılır; kuşanılı eşyaya tıklayınca çıkarılır. Satma düğmesi korunur.
+   - Çanta doluyken düşen eşya yerde kalır ve "Çanta dolu" uyarısı çıkar.
+5. **Yerleştirme.**
+   - Bir yapı üretilince (tezgâh, fırın) ya da T'ye basılınca (meşale) yarı saydam bir önizleme belirir.
+   - Önizleme farenin bulunduğu kareye oturur; fare oyuncudan uzaktaysa oyuncunun 5 kare yakınına sınırlanır.
+   - Koyulabilen yerde yeşilimsi, koyulamayan yerde (deniz, kaynak, başka yapı, oyuncunun üstü) kırmızı görünür.
+   - Sol tık ya da E koyar; Esc ya da sağ tık vazgeçer. Vazgeçilen yapı kaybolmaz; envanterde "kurulacak" olarak kalır ve envanterden tekrar kurulabilir.
+   - Birden fazla tezgâh ya da fırın kurulabilir.
+6. **İstasyona yakınlık.**
+   - Tarifler üç gruba ayrılır:
+     - el işi, her yerde yapılır: meşale, tezgâh
+     - tezgâh gerekir: aletler, fırın
+     - fırın gerekir: külçe
+   - "Yakın" demek, o türden kurulu bir yapıya en fazla 2,5 kare uzaklıkta olmak demektir.
+   - Üretim menüsü (C) bütün tarifleri gösterir. Uzaktayken düğme kapalıdır ve "Tezgâha yaklaş" ya da "Fırına yaklaş" yazar. Hiç kurulmamışsa "Önce tezgâh kur" yazar.
+
+## Adım 3b: Dünya
+
+1. **Daha geniş harita** (yaklaşık 160×120 kare; şimdi 96×72).
+2. **Toprak parçaları.**
+   - Deniz, kayıttaki tohumla düzensiz şekilli küçük parçalara bölünür. Her parça yaklaşık 9-16 karedir; şimdiki parçanın aşağı yukarı dörtte biri.
+   - Başlangıç adası elle tasarlanır ve herkes için aynıdır.
+   - Kıyı çizgisi parçalar arasında kesintisiz çizilir, yani dört küçük parça birleşince tek bir kara gibi görünür.
+3. **Hayalet topraklar.**
+   - Karaya komşu, satın alınabilir parçalar denizin üstünde silik (yarı saydam kum rengi) görünür.
+   - Oyuncu kıyıda böyle bir parçaya bakarken "E: yükselt (fiyat)" istemi çıkar. Onay verilince parça mevcut animasyonla (dalga, köpük, sarsıntı) denizden yükselir.
+   - Parça başı fiyat düşer, artış daha yumuşak olur. Toplam ilerleme hızı Sürüm 2'ye yakın kalır.
+4. **Girilemeyen doğal bölgeler.**
+   - Bazı parçalarda küçük göl, kayalık, uçurum kenarı ya da sık orman olur. Bunların üstünde yürünemez, yalnızca görünüşü süsler.
+   - Başlangıç adasında küçük bir göl ya da kaya öbeği bulunur.
+   - Bu bölgeler adayı ikiye bölmez; her parçaya karadan yürünerek ulaşılabilir.
+5. **Seyrek kaynaklar.**
+   - Başlangıç adasında ve yeni parçalarda kaynak sayısı Sürüm 2'nin yaklaşık yarısıdır. Parça başına 1-3 kaynak düşer.
+   - Ada ferah görünür; boş çimen alanları kalır.
+6. **Başka yerde yeniden çıkma.**
+   - Kırılan kaynak (ağaç, taş, bakır, kristal) yerinde kütük ya da moloz bırakır. Bu kalıntı bir süre sonra kaybolur.
+   - Bir süre sonra aynı türden yeni bir kaynak, sahip olunan karada rastgele uygun bir yerde çıkar (oyuncunun görüş alanına yakın değil, eski yeri değil).
+   - Toplam kaynak sayısı, sahip olunan kara büyüklüğüne bağlı bir üst sınırı geçmez.
+7. **Kenney çizimleri.** Zemin (çimen, kumlu kıyı geçişleri), ağaçlar, çalılar, süs öğeleri ve çit için Kenney Tiny Town/Farm karoları kullanılır. Deniz ve kıyı köpüğü bizim çizimimizdir. Ölçek: 16 px karo, büyütülmüş, keskin piksel.
+8. **Mini harita** envanter düğmesinin altında, sağ üstte durur. Karayı, hayalet parçaları, oyuncuyu ve (varsa) tüccarı gösterir.
+9. **Kayıt:** sürüm 3 kayıt biçimi. Sürüm 2 kaydı yeni dünya biçimine çevrilemez. Bu yüzden eski kayıt bulunursa "Yeni sürüm: dünya yeniden kuruldu" denir ve dünya sıfırlanır. Oyuncunun seviyesi, yetenekleri, aletleri ve eşyaları korunur *(bizim kararımız)*.
+
+## Adım 3c: Savaş ve karakter
+
+1. **Yeni karakter (bizim çizimimiz).**
+   - Belirgin silüet: saç ya da başlık, renkli kıyafet ve kolayca tanınan bir ayrıntı (atkı ya da çanta).
+   - 4 yön; yürürken adım animasyonu, vururken kol savurma, hasar alınca kısa parlama.
+   - **Görünen ekipman:** kask, göğüslük ve elde tutulan silah karakterin üstünde çizilir.
+     - Kademeye göre görünüş değişir: tahta, taş, bakır, demir.
+     - Nadirliğe göre hafif renkli bir parıltı olur.
+2. **Farklı tarzda canavarlar.** En az 7 tür olacak, her biri farklı davranacak. Mevcut 4 tür kalır ama yeni görünüm alır. Öneri listesi (kesin liste uygulayıcıya kalır):
+   - bölünen balçık: ölünce iki küçük balçık olur
+   - atılan yarasa: uzaktan hızla dalar
+   - kıyıdan çıkan yengeç: yan yürür, önden vurulunca az hasar alır
+   - ışıkta görünen hayalet: engellerin içinden geçer
+   - ağ atan örümcek: oyuncuyu yavaşlatır
+3. **Saldırıyı belli etme.** Her yakın dövüş saldırısından önce 0,4-0,6 sn hazırlanma olur: kırmızı parlama ya da geri çekilme, ardından atılma. Uzaktan saldıranlarda atış öncesi parlama olur. Zamanında yuvarlanan oyuncu hasar almaz; yuvarlanma sırasında kısa bir dokunulmazlık vardır.
+4. **Seçkin canavar.** 3. geceden sonra yaklaşık her 12 canavardan biri seçkin olur: parlak çerçeveli, daha büyük, yaklaşık 2,5 kat canlı. Ganimet şansı ve nadirliği yüksektir.
+5. **Tatmin edici vuruş:**
+   - kısa donma (50-70 ms)
+   - geri savrulma
+   - beyaz parlama
+   - Kenney efektleri (hilal kesik, kıvılcım)
+   - ölümlerde hafif ekran sarsıntısı
+   - indirilen vuruş sesleri
+6. **Hasar sayıları** vurulan şeyin üstünden yükselip kaybolur; kritik vuruşlar daha büyük görünür. **Ganimet akışı:** düşen kaynaklar ve eşyalar kısa bir süre sonra oyuncuya doğru süzülür.
+7. **Gezgin tüccar.**
+   - Yaklaşık 2-3 günde bir, gündüz kıyıya bir sandalla gelir ve akşam olunca gider. Geldiğinde bir uyarı çıkar; mini haritada da görünür.
+   - Gök taşıyla rastgele 3-4 şey satar: eşya (çoğu nadir ya da destansı), nadir kaynak, meşale destesi.
+   - Tüccar eşya satın almaz; çantadaki "Sat" düğmesi korunur *(bizim kararımız)*.
+
+## Hedef olmayanlar (Sürüm 3)
+
+- Tarım, kızıl ay gecesi, balık tutma, depo sandığı, koleksiyon defteri, hava durumu, kıyıya vuran olaylar, yemek, ada görevleri, adayı süsleme, yeniden doğuş: Sürüm 4 ve sonrasına kaldı (bkz. `docs/DEVAM.md`).
+- Yapıyı taşıma ya da yıkma.
+- Telefon desteği.
+
+## Başarısızlık sayılacak durumlar
+
+- Ekranın yine kalabalık görünmesi.
+- Oyuncunun ne yapacağını bilememesi (hedef paneli bunu karşılamalı).
+- Işıklandırmanın bozulması ya da zayıflaması.
+- Savaşın hâlâ "yan yana durup otomatik vuruşma" gibi hissettirmesi.
+- Başka bir oyunun görünüşünü kopyalamak (Kenney CC0 çizimleri serbest, karakter bize ait).
+
+## Kısıtlar
+
+- Phaser 3, derleme adımı yok, düz JS modülleri. Kurallar ve veriler ayrı modüllerde ve `node --test` ile test edilir.
+- Her adımda Playwright ile otomatik oynatma testi. Her adım sonunda Artifact önizleme linki verilir.
+- Saldırı otomatik kalır (ana tasarım kararı). Beceri, yuvarlanma ve konumlanmadan gelir.
+
+## Uygulayıcıya kalanlar
+
+- Bütün sayılar: fiyatlar, süreler, canavar değerleri, yeniden çıkma süresi ve üst sınırı, tüccar fiyatları.
+- Parçalara bölme yöntemi, kıyı çizimi ve karo seçimi.
+- Canavar türlerinin kesin listesi ve çizimleri.
+- Karakterin çizimi (kullanıcıya görsel olarak gösterilip onay alınır).
+- Kod yapısı.
