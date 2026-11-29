@@ -36,7 +36,7 @@ export class Panels {
   uretim() {
     const s = this.scene.state;
     const cards = RECIPES.filter(r => !(r.gives.kind === 'tool' && r.gives.tier > s.tools[r.gives.id] + 1)).map(r => {
-      const c = canCraft(s, r.id);
+      const c = canCraft(s, r.id, this.scene.near());
       const needs = Object.entries(r.needs).map(([k, n]) => `<span class="${(s.inv[k] || 0) >= n ? 'ok' : 'no'}"><img src="${iconURL(RES_ICON[k])}" style="width:16px;height:16px;vertical-align:-3px" alt=""> ${s.inv[k] || 0}/${n}</span>`).join('');
       const why = c.ok ? (r.requires ? `${REQ_NAME[r.requires]} gerekir ✓` : '') : REASON[c.reason] + (c.reason === 'yapi' ? `: ${REQ_NAME[r.requires]}` : '');
       return `<div class="card"><div class="hd"><img src="${iconURL(recipeIcon(r))}" alt="">${esc(r.ad)}</div><div class="need">${needs}</div><div class="why">${why}</div>
@@ -81,7 +81,7 @@ export class Panels {
   act(a, v) {
     const sc = this.scene, s = sc.state;
     if (a === 'close') return this.close();
-    if (a === 'craft') { if (craft(s, v)) sc.onCrafted(v); }
+    if (a === 'craft') { if (craft(s, v, sc.near())) sc.onCrafted(v); }
     if (a === 'learn') { if (learn(s, v)) { sc.refreshStats(); sc.sfx('level'); } }
     if (a === 'equip') { const i = s.bag.findIndex(x => x.id === v); if (i >= 0) { const it = s.bag.splice(i, 1)[0]; if (s.equipped[it.slot]) s.bag.push(s.equipped[it.slot]); s.equipped[it.slot] = it; sc.refreshStats(); sc.sfx('craft'); } }
     if (a === 'unequip') { if (s.equipped[v]) { s.bag.push(s.equipped[v]); s.equipped[v] = null; sc.refreshStats(); } }

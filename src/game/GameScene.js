@@ -24,6 +24,10 @@ import { checkGoals, tutorialAdvance } from '../logic/goals.js';
 import { coastCandidates, generatePlot, plotCost, plotSize, nearestLand } from '../logic/land.js';
 import { choosePlotContent } from '../logic/plotcontent.js';
 import { STRUCTURES } from '../data/items.js';
+import { Placer } from './placer.js';
+import { nearStations } from '../logic/stations.js';
+import { placeStructureState } from '../logic/crafting.js';
+import { bagHasRoom } from '../logic/equip.js';
 
 // Başlangıç adası herkes için aynı (sabit tohum); sonraki topraklar oyunun kendi tohumuyla.
 export const START_SEED = 20261129;
@@ -53,12 +57,14 @@ export class GameScene extends Phaser.Scene {
     this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,T,E,C,I,K,M,ESC');
     this.flags = {};
     this.panels = new Panels(this);
-    this.keys.T.on('down', () => !this.paused && this.placeTorch());
-    this.keys.C.on('down', () => this.panels.toggle('uretim'));
-    this.keys.I.on('down', () => this.panels.toggle('canta'));
-    this.keys.K.on('down', () => this.panels.toggle('yetenek'));
-    this.keys.ESC.on('down', () => { if (this.plotPreview) return this.cancelPlot(); this.panels.isOpen ? this.panels.close() : this.panels.open('menu'); });
-    this.keys.E.on('down', () => !this.paused && this.landAction());
+    this.placer = new Placer(this);
+    const free = () => !this.placer.active;
+    this.keys.T.on('down', () => !this.paused && free() && this.startTorch());
+    this.keys.C.on('down', () => free() && this.panels.toggle('uretim'));
+    this.keys.I.on('down', () => free() && this.panels.toggle('canta'));
+    this.keys.K.on('down', () => free() && this.panels.toggle('yetenek'));
+    this.keys.ESC.on('down', () => { if (this.placer.active) return this.placer.cancel(); if (this.plotPreview) return this.cancelPlot(); this.panels.isOpen ? this.panels.close() : this.panels.open('menu'); });
+    this.keys.E.on('down', () => { if (this.paused) return; if (this.placer.active) this.placer.confirm(); else this.landAction(); });
     const muteBtn = document.getElementById('mute');
     const showMute = () => { muteBtn.textContent = `♪ Ses: ${this.audio.muted ? 'kapalı' : 'açık'} (M)`; };
     this.keys.M.on('down', () => { this.audio.toggle(); showMute(); });
@@ -156,28 +162,41 @@ export class GameScene extends Phaser.Scene {
     else if (d.kind === 'chest') this.dropChest(x, y, d.chest);
     else if (d.kind === 'equip') { const q = this.world.isWalkable(x + TILE * 0.4, y - TILE * 0.2) ? x + TILE * 0.4 : x; this.dropEquip(q, y, d.item); }
   }
+  bagFullWarn() { const t = this.time.now; if (t - (this.bagWarnT || -1e9) > 3000) { this.bagWarnT = t; banner('Çanta dolu! Eşya yerde kaldı.', '#ff8a9a'); } }
   collect(p) {
-    p.dead = true; p.img.destroy();
+    p.dead = true; if (p.kind === 'chest') p.img.destroy();
     if (p.kind === 'chest') {
       this.state.chestsOpened++; this.cameras.main.shake(120, 0.003); this.sfx('chest');
       const day = this.phase?.dayIndex || 0;
       rollChest(p.type, this.stats, this.rng, 1 + day).forEach((d, i) => this.time.delayedCall(i * 150, () => this.applyDrop(d, p.x, p.y)));
       banner({ tahta: 'Sandık açıldı', demir: 'Demir sandık açıldı!', altin: 'Altın sandık açıldı!' }[p.type], '#ffcf4a');
     } else {
-      this.state.bag.push(p.item); this.sfx('chest');
+      if (!bagHasRoom(this.state)) { p.dead = false; this.bagFullWarn(); return; }
+      p.img.destroy(); this.state.bag.push(p.item); this.sfx('chest');
       banner(`${RARITY[p.item.rarity].ad}: ${p.item.ad} (I ile kuşan)`, RARITY[p.item.rarity].color);
     }
   }
 
   // ---------- meşale ----------
-  placeTorch() {
+  // T: meşale önizlemesi; malzeme yerleştirince harcanır.
+  startTorch() {
+    const inv = this.state.inv;
+    if (!((inv.mesale || 0) > 0 || inv.odun >= 2)) { banner('Meşale için 2 odun gerekli', '#e0b070'); return; }
+    this.placer.start('torch', (x, y) => this.placeTorch(x, y));
+  }
+  placeTorch(x, y) {
     const inv = this.state.inv;
     if ((inv.mesale || 0) > 0) inv.mesale--; else if (inv.odun >= 2) inv.odun -= 2; else { banner('Meşale için 2 odun gerekli', '#e0b070'); return; }
-    const x = Math.round(this.player.x / (TILE / 2)) * (TILE / 2), y = this.player.y;
     this.state.torches.push({ x, y });
     this.torchImgs.push(this.add.image(x, y, 'torch0').setScale(S).setOrigin(0.5, 1).setDepth(y));
     this.fx.burst(x, y - TILE * 0.8, 0xffb02e, 10); this.sfx('craft'); this.torchPlaced = true;
   }
+  // Yerleştirmeyi engelleyen şeyler.
+  obstacles() {
+    return [...this.res.map(r => ({ x: r.x, y: r.y, r: r.r })), ...this.state.placed.map(p => ({ x: p.x, y: p.y, r: TILE * 0.5 })),
+      ...this.state.torches.map(t => ({ x: t.x, y: t.y, r: TILE * 0.2 })), { x: this.camp.x, y: this.camp.y + TILE * 0.3, r: TILE * 0.5 }];
+  }
+  near() { return nearStations(this.state.placed, this.player.x, this.player.y, TILE); }
   getLights() {
     const k = this.stats.lightRadius;
     return [
@@ -274,6 +293,7 @@ export class GameScene extends Phaser.Scene {
       if (done.length) { markDone(done); banner('Hedef tamamlandı: ' + done[0].ad, '#7fe08a'); this.sfx('level'); }
       renderGoals(st); renderTutorial(st);
     }
+    this.placer.update();
     this.updatePrompt();
     if ((this.saveT += dt) >= CONFIG.autosaveEvery) { this.saveT = 0; this.save(); }
     this.audio.setMode(ph.name); this.audio.tick();
@@ -285,21 +305,21 @@ export class GameScene extends Phaser.Scene {
   onCrafted(id) {
     this.flags.crafted = true; this.sfx('craft');
     this.save();
-    if (STRUCTURES[id]) { this.placeStructure(id); this.panels.close(); banner(STRUCTURES[id].ad + ' kuruldu!', '#ffe08a'); }
+    if (STRUCTURES[id]) { this.panels.close(); this.startStructure(id); }
     if (id.includes('_')) this.refreshStats();
   }
-  placeStructure(id) {
-    const p = this.player, used = [...this.res.map(r => ({ x: r.x, y: r.y })), ...(this.state.placed || []), this.camp];
-    let best = null;
-    for (let r = 1; r < 6 && !best; r++) for (let a = 0; a < 16 && !best; a++) {
-      const x = p.x + Math.cos(a / 16 * Math.PI * 2) * TILE * r * 1.2, y = p.y + Math.sin(a / 16 * Math.PI * 2) * TILE * r * 1.2;
-      if (this.world.isWalkable(x, y - TILE * 0.2) && used.every(u => Math.hypot(u.x - x, u.y - y) > TILE * 1.4)) best = { x, y };
-    }
-    best = best || { x: p.x + TILE, y: p.y };
-    this.state.placed.push({ id, ...best });
-    const img = this.add.image(best.x, best.y, id + '0').setScale(S).setOrigin(0.5, 1).setDepth(best.y).setAlpha(0);
-    this.tweens.add({ targets: img, alpha: 1, y: { from: best.y - TILE, to: best.y }, duration: 400, ease: 'Bounce.out' });
-    this.placedImgs.push(img); this.fx.burst(best.x, best.y - TILE * 0.3, 0xe0b070, 14);
+  // Bekleyen yapıyı fareyle yerleştir; vazgeçilirse çantada "kurulacak" olarak kalır.
+  startStructure(id) {
+    if (!(this.state.pending[id] > 0)) return;
+    banner(STRUCTURES[id].ad + ': fareyle yerini seç', '#ffe08a');
+    this.placer.start(id, (x, y) => this.placeStructure(id, x, y));
+  }
+  placeStructure(id, x, y) {
+    if (!placeStructureState(this.state, id, x, y)) return;
+    const img = this.add.image(x, y, id + '0').setScale(S).setOrigin(0.5, 1).setDepth(y).setAlpha(0);
+    this.tweens.add({ targets: img, alpha: 1, y: { from: y - TILE, to: y }, duration: 400, ease: 'Bounce.out' });
+    this.placedImgs.push(img); this.fx.burst(x, y - TILE * 0.3, 0xe0b070, 14); this.sfx('craft');
+    banner(STRUCTURES[id].ad + ' kuruldu!', '#ffe08a'); this.save();
   }
 
   // ---------- toprak satın alma ----------
