@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ada Oyunu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap">
+<style>
+/* Tam ekran oyun; HTML arayüz üstte. Sol üst: can/tecrübe/çanta, üst orta: saat, sağ üst: hedefler, orta: paneller. */
+:root{--ink:#1b1430;--paper:#fff6e0;--line:#3d2f63;--gem:#6fd3ff;--hp:#ff5470;--xp:#7fe08a;--gold:#ffcf4a;
+  --c:#c9cfdb;--r:#4fd8c4;--e:#b57cff;--l:#ffb22e;--font:"Pixelify Sans","Courier New",monospace;color-scheme:dark}
+html,body{height:100%;margin:0;background:#1b1430;overflow:hidden}
+#game{position:fixed;inset:0}
+#ui{position:fixed;inset:0;pointer-events:none;font:600 16px/1.25 var(--font);color:var(--paper)}
+.box{background:#1b1430e0;border:3px solid var(--line);border-radius:6px;box-shadow:0 3px 0 #0008;padding:6px 10px}
+#tl{position:absolute;top:10px;left:12px;display:flex;flex-direction:column;gap:5px;min-width:200px}
+.bar{height:14px;background:#3a1622;border:2px solid #0008;border-radius:3px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;transition:width .2s}
+.bar span{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;text-shadow:0 1px 0 #000}
+#hpb{background:linear-gradient(#ff8a9a,#e0304f)} #xpb{background:linear-gradient(#b8f5c0,#3fbf63)} .bar.xp{height:8px;background:#16301f}
+.lv{display:flex;justify-content:space-between;font-size:13px}
+#sp{color:var(--gold)}
+.inv{display:flex;gap:4px;flex-wrap:wrap;max-width:260px}
+.it{display:flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums;min-width:46px}
+.it img{width:20px;height:20px;image-rendering:pixelated}
+.it[hidden]{display:none}
+#clock{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap}
+#clock .dial{width:120px;height:10px;border-radius:3px;background:linear-gradient(90deg,#ffd76a 0 63%,#ff9a5a 63% 68%,#3a3a8a 68% 100%);position:relative;border:2px solid #0008}
+#clock .dial i{position:absolute;top:-5px;width:4px;height:16px;background:#fff;border-radius:2px;box-shadow:0 0 4px #000}
+#goals{position:absolute;top:10px;right:12px;min-width:210px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+#goals h4{margin:0;font-size:12px;letter-spacing:.1em;color:var(--gold)}
+#goals .g{display:flex;gap:6px;align-items:center}
+#goals .g::before{content:"";width:10px;height:10px;border:2px solid var(--paper);border-radius:2px;flex:none}
+#goals .g.done{color:var(--xp);animation:pop .6s} #goals .g.done::before{background:var(--xp);border-color:var(--xp)}
+@keyframes pop{30%{transform:scale(1.15)}}
+#banner{position:absolute;top:20%;left:50%;transform:translateX(-50%);font:700 28px var(--font);text-shadow:0 3px 0 #000a;white-space:nowrap;opacity:0;transition:opacity .4s}
+#tut{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);max-width:70vw;text-align:center;font-size:15px}
+#tut[hidden]{display:none}
+#keys{position:absolute;left:12px;bottom:12px;font-size:12px;opacity:.75}
+#mute{position:absolute;right:12px;bottom:12px;pointer-events:auto;cursor:pointer;font:600 14px var(--font);color:var(--paper)}
+#prompt{position:absolute;left:50%;top:62%;transform:translateX(-50%);font-size:15px;white-space:nowrap}
+#prompt[hidden]{display:none}
+/* paneller */
+#panel{position:absolute;inset:0;display:grid;place-items:center;background:#0b0818a8;pointer-events:auto}
+#panel[hidden]{display:none}
+.pn{width:min(860px,92vw);max-height:84vh;overflow:auto;background:#1b1430;border:3px solid var(--line);border-radius:8px;box-shadow:0 6px 0 #0009;padding:14px 16px}
+.pn h2{margin:0 0 10px;font:700 24px var(--font);color:var(--gold);display:flex;justify-content:space-between;align-items:center}
+.pn h2 small{font-size:13px;color:var(--paper);opacity:.7}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.card{background:#251c44;border:2px solid var(--line);border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.card .hd{display:flex;gap:8px;align-items:center;font-weight:700}
+.card img{width:32px;height:32px;image-rendering:pixelated}
+.need{font-size:13px;display:flex;gap:8px;flex-wrap:wrap}.need .no{color:var(--hp)}.need .ok{color:var(--xp)}
+.why{font-size:12px;color:#c9b8ff}
+.btn{font:700 14px var(--font);color:var(--ink);background:linear-gradient(#ffe08a,#f0a52a);border:2px solid #6a3a08;border-radius:6px;padding:6px 10px;cursor:pointer;box-shadow:0 3px 0 #6a3a08}
+.btn:disabled{filter:grayscale(1);opacity:.5;cursor:not-allowed}
+.btn.alt{background:#2d2350;color:var(--paper);border-color:var(--line);box-shadow:0 3px 0 #0008}
+.r-c{color:var(--c)}.r-r{color:var(--r)}.r-e{color:var(--e)}.r-l{color:var(--l)}
+.eq{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.slot{border:2px dashed var(--line);border-radius:6px;padding:8px;min-height:64px;font-size:13px}
+.stat{font-size:12px;opacity:.85}
+.tree{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.col h3{margin:0 0 6px;font:700 16px var(--font);color:var(--gem)}
+.node{background:#251c44;border:2px solid var(--line);border-radius:6px;padding:7px;margin-bottom:8px;font-size:13px}
+.node.locked{opacity:.45}.node .rk{color:var(--gold)}
+.menu{display:flex;flex-direction:column;gap:10px;align-items:center;font-size:15px}
+.menu p{margin:0;text-align:center;max-width:520px}
+kbd{background:#2d2350;border:1px solid var(--line);border-radius:3px;padding:0 4px;font:inherit}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="ui">
+  <div id="tl" class="box">
+    <div class="bar"><i id="hpb" style="width:100%"></i><span id="hpt"></span></div>
+    <div class="lv"><span>Seviye <b id="lvl">1</b></span><span id="sp" hidden></span></div>
+    <div class="bar xp"><i id="xpb" style="width:0"></i></div>
+    <div class="inv" id="inv"></div>
+  </div>
+  <div id="clock" class="box"><span id="ci">☀</span><div class="dial"><i id="cd"></i></div><span id="ct">Gündüz</span></div>
+  <div id="goals" class="box"><h4>HEDEFLER</h4><div id="glist"></div></div>
+  <div id="banner"></div>
+  <div id="prompt" class="box" hidden></div>
+  <div id="tut" class="box" hidden></div>
+  <div id="keys"><kbd>C</kbd> üretim · <kbd>I</kbd> çanta · <kbd>K</kbd> yetenek · <kbd>T</kbd> meşale · <kbd>Boşluk</kbd> yuvarlan · <kbd>Esc</kbd> menü</div>
+  <button id="mute" class="box">♪ Ses: açık (M)</button>
+  <div id="panel" hidden></div>
+</div>
+<script src="vendor/phaser-3.80.1.min.js"></script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
