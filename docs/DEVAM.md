@@ -53,7 +53,9 @@ Yeni oturum: önce bunu, sonra `CLAUDE.md` ve tasarım belgesini oku. Kullanıc�
 ## Sürüm 3 durumu (son oturum)
 - Tasarım yazıldı: `docs/superpowers/specs/2026-11-29-surum-3-design.md`. Teslim üç adım: 3a ekran+inşa, 3b dünya, 3c savaş+karakter.
 - Kullanıcı kararları: yerleştirme **fare** ile; para birimi **Altın** (gök taşı nadir malzeme olarak kalır); tüccar alım-satım yapar; kazma kademesi madeni belirler (kristal demir kazma ister), balta hız (en üst kademe tek vuruş), kılıç hasar. Dünya 3b'de sıfırlanır, oyuncu ilerlemesi korunur (itiraz gelmedi).
-- Kullanıcı "bu oturumda sadece kaydedelim, kota sıfırlanınca bütün sürümleri çıkartırız" dedi. **Yeni oturumda:** tasarım onayını kısaca teyit et → writing-plans (3a) → uygula → link → 3b → 3c.
+- **3a bitti** (plan `docs/superpowers/plans/2026-11-29-surum-3a.md`): sade ekran, ESC menüsü (Oynanış/Ayarlar), I envanter (6 yuva, 40 hücre, tek tıkla kuşan, hücrede Sat), fareyle yerleştirme, tezgâh/fırın yakınlığı, giriş sahnesi (fener). Önizleme: https://claude.ai/artifact/NsSeQ7KC7nmLAtF4a5AQ4o . Testler: `npm test` (86) + `e2e/*.mjs` (intro, s3a dahil) hepsi geçti. Ertelenen küçükler: çanta doluyken çıkarma 40'ı aşabiliyor; giriş tekrar izlenince göz listesi birikiyor; 'Çanta dolu' uyarısı örtülebiliyor; fare hiç oynamadan T/E ile önizleme eski konumda.
+- Sıradaki: kullanıcı 3a'yı denesin → 3b planı (dünya, altın, alet kademeleri).
+- (eski not) Kullanıcı "bu oturumda sadece kaydedelim, kota sıfırlanınca bütün sürümleri çıkartırız" dedi. **Yeni oturumda:** tasarım onayını kısaca teyit et → writing-plans (3a) → uygula → link → 3b → 3c.
 
 ## Sıradaki adımlar (genel)
 1. Kullanıcının "çok basit" açıklamasını dinle (brainstorming becerisi).
