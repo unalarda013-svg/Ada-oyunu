@@ -1,0 +1,15 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { makeRng } from '../src/logic/rng.js';
+import { createLand, isLand, coastCandidates, generatePlot, plotCost, plotSize, applyPlot, LAND_W, LAND_H } from '../src/logic/land.js';
+const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const total = l => l.cells.reduce((a, b) => a + b, 0);
+test('start island size', () => { const n = total(createLand(makeRng(1))); assert.ok(n >= 90 && n <= 140, String(n)); });
+test('start island centred', () => assert.ok(isLand(createLand(makeRng(1)), 48, 36)));
+test('out of bounds is sea', () => { const l = createLand(makeRng(1)); assert.equal(isLand(l, -1, 5), false); assert.equal(isLand(l, LAND_W, 5), false); });
+test('coast candidates are sea next to land', () => { const l = createLand(makeRng(1)); const c = coastCandidates(l, 48, 36, 12); assert.ok(c.length > 0); for (const t of c) { assert.ok(!isLand(l, t.tx, t.ty)); assert.ok(N4.some(([dx, dy]) => isLand(l, t.tx + dx, t.ty + dy))); } });
+test('plot only takes sea and touches land', () => { const l = createLand(makeRng(1)); const [c] = coastCandidates(l, 48, 36, 12); const p = generatePlot(l, c.tx, c.ty, 40, makeRng(2)); assert.equal(p.length, 40); assert.ok(p.every(t => !isLand(l, t.tx, t.ty))); assert.ok(p.some(t => N4.some(([dx, dy]) => isLand(l, t.tx + dx, t.ty + dy)))); assert.equal(new Set(p.map(t => t.tx + ',' + t.ty)).size, 40); });
+test('plot respects border', () => { const l = createLand(makeRng(1)); const p = generatePlot(l, 3, 3, 60, makeRng(5)); assert.ok(p.every(t => t.tx >= 2 && t.ty >= 2 && t.tx <= LAND_W - 3 && t.ty <= LAND_H - 3)); });
+test('apply grows island', () => { const l = createLand(makeRng(1)); const before = total(l); const [c] = coastCandidates(l, 48, 36, 12); applyPlot(l, generatePlot(l, c.tx, c.ty, 40, makeRng(2))); assert.equal(total(l), before + 40); });
+test('cost grows', () => { assert.deepEqual(plotCost(0), { gem: 3 }); assert.ok(plotCost(10).gem > plotCost(9).gem); assert.ok(plotCost(30).gem > plotCost(10).gem); });
+test('plot size grows and caps', () => { assert.equal(plotSize(0), 34); assert.equal(plotSize(100), 70); });
