@@ -1,0 +1,10 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { phaseAt } from '../src/logic/daycycle.js';
+const C = { day: 420, dusk: 30, night: 210 };
+test('day at t=0', () => assert.equal(phaseAt(0, C).name, 'gun'));
+test('dusk', () => assert.equal(phaseAt(430, C).name, 'aksam'));
+test('night full dark', () => { const p = phaseAt(500, C); assert.equal(p.name, 'gece'); assert.ok(Math.abs(p.dark - 0.82) < 1e-9); });
+test('dawn fades last 10s of night', () => { const p = phaseAt(655, C); assert.equal(p.name, 'gece'); assert.ok(p.dark < 0.82); });
+test('wraps to next day', () => { const p = phaseAt(661, C); assert.equal(p.name, 'gun'); assert.equal(p.dayIndex, 1); });
+test('day has no darkness', () => assert.equal(phaseAt(100, C).dark, 0));

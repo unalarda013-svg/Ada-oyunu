@@ -1,0 +1,15 @@
+import { CONFIG } from '../data/config.js';
+// Yeni oyunun başlangıç durumu. Kayıt dosyası bu şekli saklar.
+export function newState(seed) {
+  return {
+    version: CONFIG.saveVersion, seed, time: CONFIG.startTime,
+    inv: { odun: 4, tas: 0, bakir: 0, gem: 2, lif: 0, bakir_kulce: 0 },
+    tools: { balta: 0, kazma: 0, kilic: 0 },
+    structures: {}, placed: [],
+    equipped: { silah: null, zirh: null, tilsim: null }, bag: [],
+    level: 1, xp: 0, sp: 0, skills: {},
+    purchases: 0, landCells: null, torches: [],
+    goalsDone: [], tutorialStep: 0,
+    hp: 100, kills: 0, nightsSurvived: 0, chestsOpened: 0,
+  };
+}
