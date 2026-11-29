@@ -29,6 +29,7 @@ export class Panels {
   constructor(scene) {
     this.scene = scene; this.name = null; this.confirmNew = false;
     $('panel').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) this.act(b.dataset.act, b.dataset.v); });
+    $('panel').addEventListener('mouseover', e => { const h = e.target.closest('[data-hover]'); if (h && this.name === 'canta' && this.sel !== h.dataset.hover) { this.sel = h.dataset.hover; this.render(); } });
   }
   get isOpen() { return !!this.name; }
   toggle(name) { if (this.name === name) this.close(); else this.open(name); }
@@ -58,13 +59,12 @@ export class Panels {
       if (c.kind === 'res') return `<div class="cell" title="${esc(RES_AD[c.id] || c.id)}"><img src="${iconURL(RES_ICON[c.id] || c.id)}" alt=""><b>${c.n}</b></div>`;
       if (c.kind === 'yapi') return `<div class="cell" title="${REQ_NAME[c.id]} (kurulacak)"><img src="${iconURL(c.id)}" alt=""><b>${c.n}</b><button class="btn kur" data-act="build" data-v="${c.id}">Kur</button></div>`;
       const it = c.item;
-      return `<button class="cell it ${it.rarity}" data-act="pick" data-v="${it.id}" title="${esc(it.ad)}"><img src="${iconURL(it.slot)}" alt=""></button>`;
+      return `<div class="cell it ${it.rarity}" data-act="equip" data-v="${it.id}" data-hover="${it.id}" title="${esc(it.ad)}: ${stats(it)} (tıkla: kuşan)"><img src="${iconURL(it.slot)}" alt=""><button class="btn alt kur" data-act="sell" data-v="${it.id}">Sat</button></div>`;
     });
     while (cells.length < BAG_SIZE) cells.push('<div class="cell"></div>');
     const sel = s.bag.find(x => x.id === this.sel);
-    const detail = sel ? `<span class="r-${sel.rarity}">${esc(sel.ad)}</span> · ${RARITY[sel.rarity].ad} ${SLOT_NAMES[sel.slot].toLowerCase()} · ${stats(sel)}
-      <div style="display:flex;gap:6px;margin-top:6px"><button class="btn" data-act="equip" data-v="${sel.id}">Kuşan</button><button class="btn alt" data-act="sell" data-v="${sel.id}">Sat (+${SELL[sel.rarity]} gök taşı)</button></div>`
-      : '<span class="stat">Bir eşyaya tıkla: bilgisi burada görünür.</span>';
+    const detail = sel ? `<span class="r-${sel.rarity}">${esc(sel.ad)}</span> · ${RARITY[sel.rarity].ad} ${SLOT_NAMES[sel.slot].toLowerCase()} · ${stats(sel)} · satış: +${SELL[sel.rarity]} gök taşı`
+      : '<span class="stat">Eşyaya tıkla: kuşan. "Sat" ile sat. Kuşanılan eşyaya tıkla: çıkar.</span>';
     return `<h2>Envanter <small>${bagCells(s).length}/${BAG_SIZE} · Esc: kapat</small></h2>
       <div class="bagwrap"><div class="eqp">${slots}<div class="power">Hasar ${Math.round(st.damage)} · Zırh ${Math.round(st.armor)} · Can ${Math.round(st.maxHp)}</div></div>
       <div><div class="grid">${cells.join('')}</div><div class="detail">${detail}</div></div></div>`;
@@ -105,7 +105,6 @@ export class Panels {
     if (a === 'close') return this.close();
     if (a === 'craft') { if (craft(s, v, sc.near())) sc.onCrafted(v); }
     if (a === 'learn') { if (learn(s, v)) { sc.refreshStats(); sc.sfx('level'); } }
-    if (a === 'pick') this.sel = this.sel === v ? null : v;
     if (a === 'equip') { if (equipItem(s, v)) { this.sel = null; sc.refreshStats(); sc.sfx('craft'); } }
     if (a === 'unequip') { if (unequip(s, v)) sc.refreshStats(); }
     if (a === 'sell') { const i = s.bag.findIndex(x => x.id === v); if (i >= 0) { s.inv.gem += SELL[s.bag[i].rarity]; s.bag.splice(i, 1); this.sel = null; sc.sfx('pickup'); } }

@@ -22,7 +22,7 @@ if (!tz.s || tz.placed !== 1 || tz.odun !== 10 || tz.open) fail.push('tezgâh ü
 // eşya kuşan
 await page.evaluate(async () => { const { makeEquipment } = await import('/src/logic/loot.js'); const { makeRng } = await import('/src/logic/rng.js'); window.__ada.state.bag.push(makeEquipment('silah', 'e', 1, makeRng(1))); });
 const dmg0 = await page.evaluate(() => window.__ada.stats.damage);
-await page.keyboard.press('i'); await page.waitForTimeout(150); await page.click('[data-act=pick]'); await page.click('[data-act=equip]'); await page.keyboard.press('Escape');
+await page.keyboard.press('i'); await page.waitForTimeout(150); await page.click('.cell.it'); await page.keyboard.press('Escape');
 const dmg1 = await page.evaluate(() => window.__ada.stats.damage);
 if (!(dmg1 > dmg0)) fail.push('kuşanınca hasar artmadı');
 // yetenek öğren
