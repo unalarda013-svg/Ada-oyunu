@@ -43,10 +43,9 @@ export class IntroScene extends Phaser.Scene {
     this.time.delayedCall(10000, () => this.lightsOut(fx, lampY, W, sea));
     this.time.delayedCall(16000, () => this.rise(fx, lampY, ix, sea));
     this.time.delayedCall(26500, () => this.finish());
-    this.time.delayedCall(300, () => {
-      this.input.keyboard.once('keydown', () => this.finish());
-      this.input.once('pointerdown', () => this.finish());
-    });
+    // Geç: açılıştan 300 ms sonra gelen ilk tuş ya da tık (açan tıkın hemen geçirmesini önler).
+    const t0 = Date.now(), skip = () => { if (Date.now() - t0 > 300) this.finish(); };
+    this.input.keyboard.on('keydown', skip); this.input.on('pointerdown', skip);
   }
   say(line) {
     this.tweens.add({ targets: this.text, alpha: 0, duration: 250, onComplete: () => { this.text.setText(line); this.tweens.add({ targets: this.text, alpha: 1, duration: 500 }); } });
