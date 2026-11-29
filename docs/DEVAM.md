@@ -65,3 +65,8 @@ Yeni oturum: önce bunu, sonra `CLAUDE.md` ve tasarım belgesini oku. Kullanıc�
 - Bu ortamda paket indirip çalıştırmak (ör. esbuild) ve internetten inen programları çalıştırmak engellenebiliyor; Artifact önizlemesi için dosyalar scratchpad'e kopyalanıp `files` ile yayınlandı (sayfadaki doctype/html/head/body etiketleri çıkarılarak).
 - Headless tarayıcıda oyun zamanı gerçek zamandan yavaş akıyor; tarayıcı testleri sabit beklemek yerine koşul bekliyor.
 - Depo adı GitHub'da `unalarda013-svg/Ada-oyunu` (büyük A).
+
+## Hikâye ve oyunun sonu (kullanıcı onayladı, sürümü sonra belirlenecek)
+- Oyunun adı: şimdilik gerek yok.
+- Başlangıç: "Deniz Fenerinin Son Bekçisi" + "Şişe mesajları" karışımı. Dünya sular altında; karakter son deniz fenerinin bekçisi. Bir gece fener söner, karanlıktan canavarlar çıkar; fener son ışığıyla denizden küçük bir toprak yükseltir (giriş sahnesi). Sonra kıyıya ara sıra şişe mesajları vurur, hikâye parça parça açılır ("Adayı büyüt, ışığı yak, bizi bekle"). Toprak yükseltme ve ışığın canavarları uzak tutması böylece hikâyeye bağlanır. Kıyıya vuran olaylarla (Sürüm 4) birleşir.
+- Son: oyun bitmez; büyük bir zafer anı olur (ör. feneri yeniden yakmak), kutlama sahnesi, ardından oynamaya devam; isteyen "yeniden doğuş" ile baştan başlar.
