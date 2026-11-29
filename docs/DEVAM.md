@@ -18,7 +18,15 @@ Yeni oturum: önce bunu, sonra `CLAUDE.md` ve tasarım belgesini oku. Kullanıc�
 - Bulunamayanlar: deniz/kıyı karosu ve seviye melodisi (kendimiz çizeceğiz / kodla yapacağız).
 
 ## Kullanıcının son geri bildirimi (Sürüm 2 hakkında)
-1. "Çok basit." Kullanıcının açıklaması: meşale/yapı oyuncunun dibine kendiliğinden konuyor, yerini oyuncu seçmeli (bkz. 5). Üretim her yerde yapılabiliyor; ileri tarifler sadece **tezgâha yakınken**, eritme sadece **fırına yakınken** yapılabilmeli. (Brainstorming sürüyor; başka "basit" bulduğu yer var mı diye soruldu.)
+1. "Çok basit." Kullanıcının açıklaması: meşale/yapı oyuncunun dibine kendiliğinden konuyor, yerini oyuncu seçmeli (bkz. 5). Üretim her yerde yapılabiliyor; ileri tarifler sadece **tezgâha yakınken**, eritme sadece **fırına yakınken** yapılabilmeli. (Brainstorming sürüyor.)
+   Devamı (kullanıcı):
+   - Canavarlar çok basit: farklı tarzda canavarlar lazım.
+   - Kırılan kaynak (ağaç, taş vb.) **başka bir yerde** yeniden çıksın; hep aynı yere gitmek gerekmesin.
+   - Ekim/tarım: istiyor ama biraz daha sonra.
+   - Ekranın altı çok karışık. Sağ üstte "I" yazan bir envanter düğmesi olsun; envanter büyük olsun, zırh bölmeleri olsun.
+   - Ara sıra gelen gezgin tüccar bir şeyler satsın.
+   - "Her şey bu kadar sık olmasın": neyin sık olduğu soruldu (kaynaklar mı, canavarlar mı, ikisi de mi).
+   - "Daha çok şey var, aklıma gelince söylerim."
 2. Satın alınan toprak çok büyük: her alım ≈ şimdikinin 1/4'ü olsun; 4 küçük parça birleşip büyük bir kara oluştursun.
 3. Harita daha geniş olsun.
 4. Vuruş animasyonu daha tatmin edici olsun (efekt, geri savrulma, kısa donma, sarsıntı).
