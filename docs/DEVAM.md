@@ -30,6 +30,8 @@ Yeni oturum: önce bunu, sonra `CLAUDE.md` ve tasarım belgesini oku. Kullanıc�
    - "Adada alınamayan yerler olsun, daha hoş ve niş görüntü": **ikisi birden**. (a) Satın alınmamış topraklar soluk/gri görünsün, ne alınacağı önceden görülsün. (b) Ada içinde yürünemeyen doğal süs bölgeleri (kayalık, göl, uçurum, sık orman).
    - Kilitli topraklar için önerildi: denizin üstünde silik "hayalet kara" görünsün, satın alınınca denizden yükselsin (önceki kararla uyumlu). Kullanıcı "bence de" dedi (onaylandı).
    - Ekranda tuş açıklamaları olmasın (altta "K ..." gibi yazılar kalksın). ESC'ye basınca açılan bir menüde "Oynanış" sekmesi tüm tuşları ve anlatımı göstersin.
+   - Karakter "kâğıt gibi" görünüyor: daha belirgin, daha hoş, kendine özgü bir karakter olmalı.
+   - Bizim önerilerimiz kullanıcıya soruldu (cevap bekleniyor): kuşanılan zırh/silahın karakterde görünmesi; saldırısını önceden belli eden canavarlar + parlayan "seçkin" canavar; hasar sayıları ve oyuncuya doğru akan ganimet; geniş harita için mini harita.
    - Sıradaki adım: başka istek yoksa Sürüm 3 tasarımını belgeye yazıp onaya sun.
    - "Daha çok şey var, aklıma gelince söylerim."
 2. Satın alınan toprak çok büyük: her alım ≈ şimdikinin 1/4'ü olsun; 4 küçük parça birleşip büyük bir kara oluştursun.
