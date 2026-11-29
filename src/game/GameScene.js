@@ -7,6 +7,7 @@ import { newState } from '../logic/state.js';
 import { createLand, isLand, LAND_W, LAND_H } from '../logic/land.js';
 import { computeStats, toolPower } from '../logic/stats.js';
 import { addXp } from '../logic/progression.js';
+import { serialize, deserialize } from '../logic/save.js';
 import { rollMonsterDrop, rollChest } from '../logic/loot.js';
 import { pickSpawnPoint, monsterTypeFor } from '../logic/spawn.js';
 import { registerTextures } from './sprites.js';
@@ -42,8 +43,12 @@ export class GameScene extends Phaser.Scene {
     this.audio = makeAudio();
     this.sfx = n => this.audio.sfx(n);
     this.rng = makeRng(Date.now() & 0xffffffff);
-    this.boot();
+    let raw = null; try { raw = localStorage.getItem(CONFIG.saveKey); } catch {}
+    const saved = deserialize(raw);
+    this.boot(saved);
     initHud();
+    this.saveT = 0;
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.save(); });
     this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,T,E,C,I,K,M,ESC');
     this.flags = {};
     this.panels = new Panels(this);
@@ -60,8 +65,11 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.setBounds(-TILE * 10, -TILE * 10, LAND_W * TILE + TILE * 20, LAND_H * TILE + TILE * 20);
     this.cameras.main.startFollow(this.player.spr, true, 0.12, 0.12);
     window.__ada = this.debugApi();
-    banner('Ada', '#ffe08a');
+    if (raw && !saved) banner('Kayıt okunamadı, yeni oyun başladı', '#ff8a9a');
+    else banner(saved ? 'Tekrar hoş geldin' : 'Ada', '#ffe08a');
   }
+
+  save() { if (this.resetting) return; try { localStorage.setItem(CONFIG.saveKey, serialize(this.state, this.land)); } catch {} }
 
   boot(saved) {
     this.state = saved?.state || newState(Math.floor(Math.random() * 1e9));
@@ -112,7 +120,7 @@ export class GameScene extends Phaser.Scene {
   // ---------- ödüller ----------
   gainXp(n) {
     const lv = addXp(this.state, n);
-    if (lv) { banner(`Seviye ${this.state.level}! +${lv} yetenek puanı (K)`, '#7fe08a'); this.fx.burst(this.player.x, this.player.y - TILE, 0x7fe08a, 24, 1.3); this.sfx('level'); }
+    if (lv) { this.save(); banner(`Seviye ${this.state.level}! +${lv} yetenek puanı (K)`, '#7fe08a'); this.fx.burst(this.player.x, this.player.y - TILE, 0x7fe08a, 24, 1.3); this.sfx('level'); }
   }
   give(res, n, x, y) {
     if (n <= 0) return;
@@ -262,6 +270,7 @@ export class GameScene extends Phaser.Scene {
       renderGoals(st); renderTutorial(st);
     }
     this.updatePrompt();
+    if ((this.saveT += dt) >= CONFIG.autosaveEvery) { this.saveT = 0; this.save(); }
     this.audio.setMode(ph.name); this.audio.tick();
     if (this.plotPreview) this.plotPreview.g.setAlpha(0.55 + Math.sin(st.time * 6) * 0.25);
     if ((this.hudT = (this.hudT || 0) + dt) > 0.2) { this.hudT = 0; updateHud(st, this.stats, ph); }
@@ -270,6 +279,7 @@ export class GameScene extends Phaser.Scene {
   // ---------- üretim sonrası ----------
   onCrafted(id) {
     this.flags.crafted = true; this.sfx('craft');
+    this.save();
     if (STRUCTURES[id]) { this.placeStructure(id); this.panels.close(); banner(STRUCTURES[id].ad + ' kuruldu!', '#ffe08a'); }
     if (id.includes('_')) this.refreshStats();
   }
@@ -325,7 +335,7 @@ export class GameScene extends Phaser.Scene {
       node.img.setAlpha(0); this.tweens.add({ targets: node.img, alpha: 1, duration: 500, delay: i * 60 }); i++;
     }
   }
-  newGame() { try { localStorage.removeItem(CONFIG.saveKey); } catch {} location.reload(); }
+  newGame() { this.resetting = true; try { localStorage.removeItem(CONFIG.saveKey); } catch {} location.reload(); }
 
   gatherTick() {
     const p = this.player, st = this.state;
