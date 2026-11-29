@@ -1,0 +1,15 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { take, has, add } from '../src/logic/inventory.js';
+import { canCraft, craft } from '../src/logic/crafting.js';
+import { newState } from '../src/logic/state.js';
+import { TOOLS, RECIPES } from '../src/data/items.js';
+test('take is all-or-nothing', () => { const inv = { odun: 3, tas: 0 }; assert.equal(take(inv, { odun: 2, tas: 1 }), false); assert.deepEqual(inv, { odun: 3, tas: 0 }); });
+test('has and add', () => { const inv = {}; add(inv, 'odun', 2); assert.ok(has(inv, { odun: 2 })); assert.ok(!has(inv, { odun: 3 })); });
+test('craft tezgah consumes 10 odun', () => { const s = newState(1); s.inv.odun = 12; assert.ok(craft(s, 'tezgah')); assert.equal(s.inv.odun, 2); assert.ok(s.structures.tezgah); });
+test('firin needs tezgah', () => { const s = newState(1); s.inv.tas = 20; assert.deepEqual(canCraft(s, 'firin'), { ok: false, reason: 'yapi' }); });
+test('no negative counts', () => { const s = newState(1); s.inv.odun = 1; assert.equal(craft(s, 'mesale'), false); assert.equal(s.inv.odun, 1); });
+test('tool upgrade raises tier once', () => { const s = newState(1); Object.assign(s.inv, { odun: 20, tas: 20 }); s.structures.tezgah = true; assert.ok(craft(s, 'balta_1')); assert.equal(s.tools.balta, 1); assert.deepEqual(canCraft(s, 'balta_1'), { ok: false, reason: 'zaten' }); });
+test('tier 2 needs tier 1 first', () => { const s = newState(1); Object.assign(s.inv, { odun: 20, bakir_kulce: 20 }); s.structures.tezgah = true; assert.deepEqual(canCraft(s, 'kilic_2'), { ok: false, reason: 'onceki' }); });
+test('iron tier locked', () => { const s = newState(1); s.structures.tezgah = true; s.tools.balta = 2; assert.equal(canCraft(s, 'balta_3').reason, 'kilitli'); });
+test('tool tiers', () => { assert.deepEqual(TOOLS.balta.map(t => t.power), [1, 1.6, 2.4, 3.4]); assert.ok(RECIPES.find(r => r.id === 'bakir_kulce')); });
