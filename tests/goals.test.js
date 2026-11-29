@@ -1,0 +1,12 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { newState } from '../src/logic/state.js';
+import { currentGoals, checkGoals, tutorialAdvance } from '../src/logic/goals.js';
+import { GOALS, TUTORIAL } from '../src/data/goals.js';
+test('first goals in order', () => assert.deepEqual(currentGoals(newState(1)).map(g => g.id), ['ilk_odun', 'tezgah', 'mesale']));
+test('completing gives reward once', () => { const s = newState(1); s.inv.odun = 5; const done = checkGoals(s); assert.deepEqual(done.map(g => g.id), ['ilk_odun']); const gem = s.inv.gem; assert.deepEqual(checkGoals(s), []); assert.equal(s.inv.gem, gem); assert.ok(s.goalsDone.includes('ilk_odun')); });
+test('current skips done', () => { const s = newState(1); s.inv.odun = 5; checkGoals(s); assert.equal(currentGoals(s)[0].id, 'tezgah'); });
+test('out-of-order completion counts', () => { const s = newState(1); s.kills = 1; assert.ok(checkGoals(s).some(g => g.id === 'ilk_canavar')); });
+test('xp reward applied', () => { const s = newState(1); s.structures.tezgah = true; checkGoals(s); assert.ok(s.xp > 0 || s.level > 1); });
+test('all goals defined', () => assert.equal(GOALS.length, 12));
+test('tutorial advances on condition', () => { const s = newState(1); assert.equal(tutorialAdvance(s, { moved: false }), false); assert.ok(tutorialAdvance(s, { moved: true })); assert.equal(s.tutorialStep, 1); assert.ok(TUTORIAL.length >= 8); });
