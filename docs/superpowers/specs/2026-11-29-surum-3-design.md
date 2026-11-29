@@ -1,6 +1,6 @@
 # Ada oyunu: Sürüm 3 tasarımı
 
-Tarih: 2026-11-29 · Durum: kullanıcı onayı bekliyor · Ana belge: `2026-11-29-ada-oyunu-design.md` (oradaki kararlar geçerli)
+Tarih: 2026-11-29 · Durum: kullanıcı onayladı · Ana belge: `2026-11-29-ada-oyunu-design.md` (oradaki kararlar geçerli)
 
 ## Neden
 
@@ -59,6 +59,12 @@ Başarı: Oyuncu adayı kendi kurduğunu hissetsin, savaş beceri istesin, ekran
      - fırın gerekir: külçe
    - "Yakın" demek, o türden kurulu bir yapıya en fazla 2,5 kare uzaklıkta olmak demektir.
    - Üretim menüsü (C) bütün tarifleri gösterir. Uzaktayken düğme kapalıdır ve "Tezgâha yaklaş" ya da "Fırına yaklaş" yazar. Hiç kurulmamışsa "Önce tezgâh kur" yazar.
+
+7. **Giriş sahnesi** *(kullanıcı)*. Yalnızca yeni oyunda bir kez oynar ve her an atlanabilir (tuş ya da tık).
+   - Sahne yaklaşık 20-30 saniye sürer: gece, deniz, yanan bir deniz feneri. Fener söner, karanlıkta kırmızı gözler belirir. Fener son ışığını denize yollar, küçük bir ada denizden yükselir ve karakter oraya sığınır.
+   - Ekranda kısa yazılar çıkar, örnek: "Dünya sulara gömüldü. Geriye tek bir fener kaldı. Sen onun bekçisisin..."
+   - ESC menüsünde "Girişi tekrar izle" seçeneği bulunur.
+   - Şişe mesajları ve hikâyenin devamı Sürüm 4'e kalır (bkz. `docs/DEVAM.md`).
 
 ## Adım 3b: Dünya
 
