@@ -77,3 +77,11 @@ Yeni oturum: önce bunu, sonra `CLAUDE.md` ve tasarım belgesini oku. Kullanıc�
 - Karakter: kullanıcı önce görmek istiyor; çizim kodlanmadan önce görsel seçenekler gösterilecek (telefondan bakılabilir resim).
 - Tüccar: **sal ile gelen biri**.
 - Canavarlar: **uçan, zıplayan, bölünen** olsun; zorluk buna göre dengelenmeli (yeni türler kademeli gelsin, ilk geceler kolay).
+
+## Kullanıcının örnek gösterdiği görseller (Island of Mine ekran görüntüleri, 2026-11-30)
+Kullanıcı "bunun gibi düzenli bir oyun, biraz farklı ama düzenli" istiyor. Kopyalamıyoruz (CLAUDE.md); alınacak dersler:
+- Karakter: iri, kalın dış çizgili, ~2 kafa boyu oranlı, net okunan, altında yumuşak gölge; elinde alet/fener.
+- Çevre: doygun renkler, ağaç/kaya altında gölge, kum kıyıda çimen kenarı kabartılı, sığ su açık renk şerit, seyrek süs (çimen tutamı, çiçek, küçük taş), bol boş çimen.
+- Arayüz: yazı yerine ikon; tek tip çerçeve ve düğme stili; köşelerde küçük tuş harfli düğmeler; can kalp ikonuyla; seviye çubuğu.
+- Toprak satın alma: alınabilir yerler denizde açık renkli hayalet alan + üstünde fiyat ve para ikonu. Bizde parçalar düzensiz şekilli kalacak ve denizden yükselecek (kare blok yok, ana tasarım kararı).
+- Kopyalanmayacak: karakterleri, binaları, kare parsel düzeni, arayüz düğmelerinin birebir görünüşü.
