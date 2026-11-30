@@ -102,7 +102,7 @@ Başarı: Oyuncu adayı kendi kurduğunu hissetsin, savaş beceri istesin, ekran
 
 ## Adım 3c: Savaş ve karakter
 
-1. **Yeni karakter (bizim çizimimiz).**
+1. **Yeni karakter: Fener bekçisi** *(kullanıcı seçti; taslak `docs/karakter-fener-bekcisi.png`)*. Sarı yağmurluk ve başlık. **Sağ elde silah, sol elde küçük fener.** Oyuncunun etrafındaki ışık bu fenerden çıkar (ışık merkezi fenerin konumu, hafif titrer; ışık yarıçapını artıran yetenek ve eşyalar "fener daha parlak" olarak görünür). Kullanıcı: "oyuna bunu güzel ayarlamak lazım".
    - Belirgin silüet: saç ya da başlık, renkli kıyafet ve kolayca tanınan bir ayrıntı (atkı ya da çanta).
    - 4 yön; yürürken adım animasyonu, vururken kol savurma, hasar alınca kısa parlama.
    - **Görünen ekipman:** kask, göğüslük ve elde tutulan silah karakterin üstünde çizilir.
