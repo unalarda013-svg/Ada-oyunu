@@ -72,3 +72,8 @@ Yeni oturum: önce bunu, sonra `CLAUDE.md` ve tasarım belgesini oku. Kullanıc�
 - Oyunun adı: şimdilik gerek yok.
 - Başlangıç: "Deniz Fenerinin Son Bekçisi" + "Şişe mesajları" karışımı. Dünya sular altında; karakter son deniz fenerinin bekçisi. Bir gece fener söner, karanlıktan canavarlar çıkar; fener son ışığıyla denizden küçük bir toprak yükseltir (giriş sahnesi). Sonra kıyıya ara sıra şişe mesajları vurur, hikâye parça parça açılır ("Adayı büyüt, ışığı yak, bizi bekle"). Toprak yükseltme ve ışığın canavarları uzak tutması böylece hikâyeye bağlanır. Kıyıya vuran olaylarla (Sürüm 4) birleşir.
 - Son: oyun bitmez; büyük bir zafer anı olur (ör. feneri yeniden yakmak), kutlama sahnesi, ardından oynamaya devam; isteyen "yeniden doğuş" ile baştan başlar.
+
+## Telefondan fikir notları (2026-11-30)
+- Karakter: kullanıcı önce görmek istiyor; çizim kodlanmadan önce görsel seçenekler gösterilecek (telefondan bakılabilir resim).
+- Tüccar: **sal ile gelen biri**.
+- Canavarlar: **uçan, zıplayan, bölünen** olsun; zorluk buna göre dengelenmeli (yeni türler kademeli gelsin, ilk geceler kolay).
