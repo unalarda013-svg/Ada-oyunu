@@ -71,14 +71,14 @@ Başarı: Oyuncu adayı kendi kurduğunu hissetsin, savaş beceri istesin, ekran
 ## Adım 3b: Dünya
 
 1. **Daha geniş harita** (yaklaşık 160×120 kare; şimdi 96×72).
-2. **Toprak parçaları.**
-   - Deniz, kayıttaki tohumla düzensiz şekilli küçük parçalara bölünür. Her parça yaklaşık 9-16 karedir; şimdiki parçanın aşağı yukarı dörtte biri.
-   - Başlangıç adası elle tasarlanır ve herkes için aynıdır.
-   - Kıyı çizgisi parçalar arasında kesintisiz çizilir, yani dört küçük parça birleşince tek bir kara gibi görünür.
-3. **Hayalet topraklar.**
-   - Karaya komşu, satın alınabilir parçalar denizin üstünde silik (yarı saydam kum rengi) görünür.
-   - Oyuncu kıyıda böyle bir parçaya bakarken "E: yükselt (fiyat)" istemi çıkar. Onay verilince parça mevcut animasyonla (dalga, köpük, sarsıntı) denizden yükselir.
-   - Parça başı fiyat düşer, artış daha yumuşak olur. Toplam ilerleme hızı Sürüm 2'ye yakın kalır.
+2. **Toprak parçaları: kare parseller, yuvarlak köşeli kıyı** *(kullanıcı seçti, `docs/parsel-ornek.png` B; eski "düzensiz şekil" kararının yerine)*.
+   - Deniz eşit kare parsellere bölünür. Her parsel **4×4 kare** (eski parçanın yaklaşık dörtte biri; bizim kararımız).
+   - Başlangıç adası birkaç parselden oluşur ve herkes için aynıdır.
+   - Komşu parseller kesintisiz birleşir; adanın dış köşeleri yuvarlatılır (kum kenarı + çimen), böylece ada kutu gibi değil doğal görünür.
+3. **Satın alınabilir parseller.**
+   - Karaya komşu parseller denizde açık renkli, yuvarlak köşeli kareler olarak görünür; üstünde **altın ikonu ve fiyat** yazar.
+   - Oyuncu kıyıda böyle bir parsele bakarken E: onay sorulur, sonra parsel mevcut animasyonla (dalga, köpük, sarsıntı) denizden yükselir.
+   - Fiyat parselin uzaklığına ve alım sayısına göre artar; artış yumuşak, toplam ilerleme hızı Sürüm 2'ye yakın.
 4. **Girilemeyen doğal bölgeler.**
    - Bazı parçalarda küçük göl, kayalık, uçurum kenarı ya da sık orman olur. Bunların üstünde yürünemez, yalnızca görünüşü süsler.
    - Başlangıç adasında küçük bir göl ya da kaya öbeği bulunur.

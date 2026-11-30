@@ -93,6 +93,7 @@ Deneme sürümündeki her şey kalır, üstüne:
 - Seviye sistemi yerine yetenek ağacı (ör. sandık düşme şansı). *(Kullanıcı)*
 - Dünya deniz; toprak satın alınınca denizden yükselir; önce kenardan büyüme, sonra tekneyle uzak adalar (seçenek C). *(Kullanıcı)*
 - Şimdilik sadece bilgisayar. *(Kullanıcı)*
+- Toprak parselleri kare (yuvarlak köşeli kıyıyla), denizde fiyatlı hayalet kareler olarak görünür; eski "düzensiz şekil" kararının yerine (2026-11-30). *(Kullanıcı)*
 - Teknik yol, kayıt, ekipman nadirliği, yuvarlanma, canavar çeşitleri, ses, hedef paneli, öğretici. *(Bizim önerimiz; kullanıcı itiraz etmedi.)*
 
 ## Uygulayıcıya kalanlar
