@@ -85,3 +85,5 @@ Kullanıcı "bunun gibi düzenli bir oyun, biraz farklı ama düzenli" istiyor. 
 - Arayüz: yazı yerine ikon; tek tip çerçeve ve düğme stili; köşelerde küçük tuş harfli düğmeler; can kalp ikonuyla; seviye çubuğu.
 - Toprak satın alma: alınabilir yerler denizde açık renkli hayalet alan + üstünde fiyat ve para ikonu. Bizde parçalar düzensiz şekilli kalacak ve denizden yükselecek (kare blok yok, ana tasarım kararı).
 - Kopyalanmayacak: karakterleri, binaları, kare parsel düzeni, arayüz düğmelerinin birebir görünüşü.
+- Görsel seçimi (2026-11-30): ağaçlar **karışık** olsun (seçim tablosu: scratchpad'de gorsel-secim.png; ağaç 1-8, taş 1-3, süs 1-5). Taş ve süs seçimi henüz yapılmadı.
+- Kullanıcı fikri: **takvim ve mevsimler** (mevsim değişsin). Önerimiz: Sürüm 4'te hava durumuyla birlikte; cevap bekleniyor.
