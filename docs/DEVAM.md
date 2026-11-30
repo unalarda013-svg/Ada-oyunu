@@ -87,3 +87,10 @@ Kullanıcı "bunun gibi düzenli bir oyun, biraz farklı ama düzenli" istiyor. 
 - Kopyalanmayacak: karakterleri, binaları, kare parsel düzeni, arayüz düğmelerinin birebir görünüşü.
 - Görsel seçimi (2026-11-30): ağaçlar **karışık** olsun (seçim tablosu: scratchpad'de gorsel-secim.png; ağaç 1-8, taş 1-3, süs 1-5). Taş ve süs seçimi henüz yapılmadı.
 - Kullanıcı fikri: **takvim ve mevsimler** (mevsim değişsin). **Sürüm 4, hava durumuyla birlikte** (kullanıcı: "sen bilirsin"). İlkbahar: kaynak hızlı; yaz: uzun gün; sonbahar: turuncu ağaçlar, tüccar sık; kış: uzun gece, çok canavar, iyi ganimet, kar. Takvim gün göstergesinin yanında.
+
+## Fener (hikâyenin kalbi) — kullanıcıyla kararlaştırıldı (2026-11-30)
+- Fener **ayrı bir adanın ortasında**, sönük. Ana adadan görünür (3b'de uzakta görünsün), ama yürüyerek/parsel alarak ulaşılmaz.
+- Oraya **tekne yapıp** gidilir (kullanıcı: "insanlar direkt fenere gider, etrafı açmaz"). Tekne tarifi yalnızca adayı büyüterek bulunan malzemeleri ister (bakır, demir, gök taşı), böylece genişleme zorunlu kalır.
+- Fener **kat kat tamir edilir**; her kat malzeme ister (en üst kat gök taşı = fenerin ışığı) ve kalıcı güçlendirme verir (ışık alanı, geceleri güvenli bölge, şişe mesajları, ...). Son kat: fener yanar, zafer/kutlama sahnesi, oyun devam eder.
+- Şişe mesajları fenerin geçmişini anlatır. Oyuncunun elindeki küçük fener "son ışığın kıvılcımı".
+- Sürüm: 3b'de fener adası uzakta görünür; tekne, fener adası ve tamir Sürüm 4 (tekne/uzak adalar aşamasıyla birlikte).
