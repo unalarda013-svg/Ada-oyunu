@@ -99,4 +99,4 @@ Kullanıcı "bunun gibi düzenli bir oyun, biraz farklı ama düzenli" istiyor. 
 - Yeryüzünde yalnız **taş ve odun**; bakır, demir, gök taşı **madende**. Maden girişinden merdivenle kat kat aşağı inilir; aşağı indikçe canavarlar zorlaşır. Amaç: "madene girip hem savaşma hem maden toplama hissi".
 - Önerilerimiz (kullanıcıya sunuldu, cevap bekleniyor): maden hep karanlık (fener ışığı = görüş, meşale madende de dikilir); kademeli madenler (kat 1-4 bakır, 5-9 demir, 10+ gök taşı/kristal); merdiven taş kırarak bulunur; her 5 katta bir kalıcı iniş noktası (asansör/ip) ki baştan inilmesin; 10. katta büyük canavar; derin katlarda daha iyi sandık; yetersiz kazma derin madenleri kıramaz (alet kademesi kararıyla uyumlu).
 - Taşlar: daha "maden gibi" görünsün (çatlak, damar, parıltı); ağaçlar karışık ve canlı (kullanıcı: "sen ayarla").
-- Sürüm sorusu soruldu: maden 3c'den sonra ayrı adım (3d) mı, Sürüm 4 mü? Maden gelene kadar bakır yeryüzünde kalır.
+- **Karar: Maden = Sürüm 3'ün son adımı (3d)**, 3c'den sonra (kullanıcı: "sen hangisi dersen"). Önerilerimizin hepsi kabul. Maden gelene kadar bakır yeryüzünde kalır.

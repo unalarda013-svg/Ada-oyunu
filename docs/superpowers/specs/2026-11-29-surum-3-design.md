@@ -131,6 +131,13 @@ Başarı: Oyuncu adayı kendi kurduğunu hissetsin, savaş beceri istesin, ekran
    - Altınla rastgele 3-4 şey satar: eşya (çoğu nadir ya da destansı), nadir kaynak, meşale destesi.
    - **Alım da yapar** *(kullanıcı)*: eşya ve fazla kaynak satılabilir. Çantadaki "Sat" düğmesi bu adımda kalkar; satış sadece tüccara olur.
 
+## Adım 3d: Maden *(kullanıcı fikri; ayrıntılar `docs/DEVAM.md` "Maden" bölümünde)*
+
+- Yeryüzünde yalnız taş ve odun; bakır, demir, gök taşı madende. Maden girişinden merdivenle kat kat inilir, aşağıda canavarlar zorlaşır.
+- Maden hep karanlık (fener ışığı = görüş; meşale dikilebilir). Kat 1-4 bakır, 5-9 demir, 10+ gök taşı/kristal; kazma kademesi gerekir.
+- Merdiven taş kırarak bulunur; her 5 katta kalıcı iniş noktası; 10. katta büyük canavar; derinde daha iyi sandık.
+- Ayrıntılı tasarım 3c bitince yapılır (kat üretimi, giriş yeri, sayılar).
+
 ## Hedef olmayanlar (Sürüm 3)
 
 - Tarım, kızıl ay gecesi, balık tutma, depo sandığı, koleksiyon defteri, hava durumu, kıyıya vuran olaylar, yemek, ada görevleri, adayı süsleme, yeniden doğuş: Sürüm 4 ve sonrasına kaldı (bkz. `docs/DEVAM.md`).
