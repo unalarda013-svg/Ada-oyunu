@@ -100,3 +100,9 @@ Kullanıcı "bunun gibi düzenli bir oyun, biraz farklı ama düzenli" istiyor. 
 - Önerilerimiz (kullanıcıya sunuldu, cevap bekleniyor): maden hep karanlık (fener ışığı = görüş, meşale madende de dikilir); kademeli madenler (kat 1-4 bakır, 5-9 demir, 10+ gök taşı/kristal); merdiven taş kırarak bulunur; her 5 katta bir kalıcı iniş noktası (asansör/ip) ki baştan inilmesin; 10. katta büyük canavar; derin katlarda daha iyi sandık; yetersiz kazma derin madenleri kıramaz (alet kademesi kararıyla uyumlu).
 - Taşlar: daha "maden gibi" görünsün (çatlak, damar, parıltı); ağaçlar karışık ve canlı (kullanıcı: "sen ayarla").
 - **Karar: Maden = Sürüm 3'ün son adımı (3d)**, 3c'den sonra (kullanıcı: "sen hangisi dersen"). Önerilerimizin hepsi kabul. Maden gelene kadar bakır yeryüzünde kalır.
+
+## Sürüm 4 ve sonrası için ek fikirler (2026-11-30, kullanıcı onayı)
+- **Kaçan altın yaratık**: ara sıra parlayan küçük yaratık belirir, kaçar, birkaç sn sonra kaybolur; yakalanırsa çok altın/nadir eşya. **Evet.**
+- **Yatak ve uyku**: yatakla geceyi atlama; uyursan gece ganimetini kaçırırsın. **Evet.**
+- **Alet ustalığı**: kullandıkça balta/kazma/kılıç ustalığı artar (hız, fazladan düşme). **Evet.**
+- **Hazine haritası** (şişeden çıkan X işaretli harita): kullanıcı "biraz saçma geldi, düşünülmesi gerek". **Şimdilik yok**, ileride farklı biçimde düşünülebilir.
