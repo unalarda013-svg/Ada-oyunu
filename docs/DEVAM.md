@@ -94,3 +94,9 @@ Kullanıcı "bunun gibi düzenli bir oyun, biraz farklı ama düzenli" istiyor. 
 - Fener **kat kat tamir edilir**; her kat malzeme ister (en üst kat gök taşı = fenerin ışığı) ve kalıcı güçlendirme verir (ışık alanı, geceleri güvenli bölge, şişe mesajları, ...). Son kat: fener yanar, zafer/kutlama sahnesi, oyun devam eder.
 - Şişe mesajları fenerin geçmişini anlatır. Oyuncunun elindeki küçük fener "son ışığın kıvılcımı".
 - Sürüm: 3b'de fener adası uzakta görünür; tekne, fener adası ve tamir Sürüm 4 (tekne/uzak adalar aşamasıyla birlikte).
+
+## Maden (kullanıcı fikri, 2026-11-30)
+- Yeryüzünde yalnız **taş ve odun**; bakır, demir, gök taşı **madende**. Maden girişinden merdivenle kat kat aşağı inilir; aşağı indikçe canavarlar zorlaşır. Amaç: "madene girip hem savaşma hem maden toplama hissi".
+- Önerilerimiz (kullanıcıya sunuldu, cevap bekleniyor): maden hep karanlık (fener ışığı = görüş, meşale madende de dikilir); kademeli madenler (kat 1-4 bakır, 5-9 demir, 10+ gök taşı/kristal); merdiven taş kırarak bulunur; her 5 katta bir kalıcı iniş noktası (asansör/ip) ki baştan inilmesin; 10. katta büyük canavar; derin katlarda daha iyi sandık; yetersiz kazma derin madenleri kıramaz (alet kademesi kararıyla uyumlu).
+- Taşlar: daha "maden gibi" görünsün (çatlak, damar, parıltı); ağaçlar karışık ve canlı (kullanıcı: "sen ayarla").
+- Sürüm sorusu soruldu: maden 3c'den sonra ayrı adım (3d) mı, Sürüm 4 mü? Maden gelene kadar bakır yeryüzünde kalır.
