@@ -66,6 +66,8 @@ Başarı: Oyuncu adayı kendi kurduğunu hissetsin, savaş beceri istesin, ekran
    - ESC menüsünde "Girişi tekrar izle" seçeneği bulunur.
    - Şişe mesajları ve hikâyenin devamı Sürüm 4'e kalır (bkz. `docs/DEVAM.md`).
 
+8. **Alt ikon şeridi** *(kullanıcı seçti, örnek `docs/alt-serit-ornek.png` B)*. Ekranın altında ortada yalnızca ikonlardan oluşan bir şerit: balta, kazma, kılıç (kuşanılı olan vurgulu), meşale, odun, taş; sayılar ikon köşesinde; hiç yazı yok. Sol üstteki kutu da zamanla ikonlaşır (can kalplerle vb.). Genel arayüz yönü: yazı yerine ikon, tek tip çerçeve (kullanıcının gösterdiği örnek görsellerden alınan ders; birebir kopya değil). 3a'dan sonra eklenecek (3b'nin başında).
+
 ## Adım 3b: Dünya
 
 1. **Daha geniş harita** (yaklaşık 160×120 kare; şimdi 96×72).
