@@ -10,3 +10,4 @@ test('out-of-order completion counts', () => { const s = newState(1); s.kills = 
 test('xp reward applied', () => { const s = newState(1); s.structures.tezgah = true; checkGoals(s); assert.ok(s.xp > 0 || s.level > 1); });
 test('all goals defined', () => assert.equal(GOALS.length, 12));
 test('tutorial advances on condition', () => { const s = newState(1); assert.equal(tutorialAdvance(s, { moved: false }), false); assert.ok(tutorialAdvance(s, { moved: true })); assert.equal(s.tutorialStep, 1); assert.ok(TUTORIAL.length >= 8); });
+test('tutorial and goals never mention gök taşı as land money', async () => { const { TUTORIAL, GOALS } = await import('../src/data/goals.js'); for (const t of [...TUTORIAL.map(x => x.text), ...GOALS.map(g => g.ad)]) assert.ok(!/gök taşı/i.test(t), t); });

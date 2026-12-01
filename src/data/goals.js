@@ -21,7 +21,7 @@ export const TUTORIAL = [
   { text: 'C ile üretimi aç, Tezgâh yap ve fareyle yerini seç.', ev: 'crafted' },
   { text: 'T ile meşale al, fareyle yerini seç. Canavarlar ışıkta doğamaz.', ev: 'torch' },
   { text: 'Gece yaklaşınca etrafını aydınlat. Boşluk ile yuvarlanıp kaç.', ev: 'rolled' },
-  { text: 'Kıyıda E: gök taşıyla denizden toprak yükselt.', ev: 'bought' },
+  { text: 'Kıyıda E: altınla denizden toprak yükselt.', ev: 'bought' },
   { text: 'I ile çantanı aç: sandıklardan çıkan eşyaları kuşan.', ev: 'bag' },
   { text: 'K ile yetenek ağacını aç, puanlarını harca.', ev: 'skills' },
 ];
