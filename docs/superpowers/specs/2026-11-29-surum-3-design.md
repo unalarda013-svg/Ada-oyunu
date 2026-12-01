@@ -102,6 +102,14 @@ Başarı: Oyuncu adayı kendi kurduğunu hissetsin, savaş beceri istesin, ekran
    - **Kılıç:** hasar.
 11. **Kayıt:** sürüm 3 kayıt biçimi. Sürüm 2 kaydı yeni dünya biçimine çevrilemez. Bu yüzden eski kayıt bulunursa "Yeni sürüm: dünya yeniden kuruldu" denir ve dünya sıfırlanır. Oyuncunun seviyesi, yetenekleri, aletleri ve eşyaları korunur *(bizim kararımız)*.
 
+12. **Sonradan verilen kararlarla 3b'ye eklenenler / değişenler** (2026-12-01):
+   - **Alt ikon şeridi** (yukarıdaki 3a/8) 3b'nin ilk işi.
+   - **Fener adası** uzakta, denizde, sönük fenerle görünür; yürünemez, satın alınamaz (tekne Sürüm 4).
+   - **Ağaçlar karışık** (Kenney ağaç türleri + bizim ağaç, gölgeli); **taşlar "maden gibi"** yeniden çizilir (çatlak, damar, parıltı).
+   - **Zemin bizim çizimimiz kalır** (yuvarlak köşeler, kum-çimen kabartması, sığ su şeridi); Kenney karoları ağaç, çalı ve süs için *(bizim kararımız: Kenney zemin karoları farklı bir tarzda, kendi zeminimiz paletle tutarlı)*.
+   - **Maden 3d'de geldiği için:** kristal (gök taşı) kayaları yeryüzünden kalkar; demir cevheri ve demir aletler 3d'de gelir. 3b'de kazma kademesi: taş = tahta kazma, bakır = taş kazma. Gök taşı yalnız nadir düşme olarak kalır *(bizim kararımız)*.
+   - **Altın:** başlangıçta 15 altın; canavarlar çoğu zaman 1-3 altın, sandıklar daha çok altın düşürür; çantadan satış altın verir (3c'de tüccara taşınır). Gök taşı fiyatlı her şey altına geçer.
+
 ## Adım 3c: Savaş ve karakter
 
 1. **Yeni karakter: Fener bekçisi** *(kullanıcı seçti; taslak `docs/karakter-fener-bekcisi.png`)*. Sarı yağmurluk ve başlık. **Bir elde her zaman fener. Diğer el: silah kuşanılınca o silah elde görünür; silah çıkarılınca el boş** (kullanıcı düzeltmesi). Karakter **daha gerçekçi/ayrıntılı** görünmeli; kullanıcı örnek fotoğraf gönderebilir (esinlenilir, başka oyunun karakteri kopyalanmaz). Oyuncunun etrafındaki ışık bu fenerden çıkar (ışık merkezi fenerin konumu, hafif titrer; ışık yarıçapını artıran yetenek ve eşyalar "fener daha parlak" olarak görünür). Kullanıcı: "oyuna bunu güzel ayarlamak lazım".

@@ -106,3 +106,4 @@ Kullanıcı "bunun gibi düzenli bir oyun, biraz farklı ama düzenli" istiyor. 
 - **Yatak ve uyku**: yatakla geceyi atlama; uyursan gece ganimetini kaçırırsın. **Evet.**
 - **Alet ustalığı**: kullandıkça balta/kazma/kılıç ustalığı artar (hız, fazladan düşme). **Evet.**
 - **Hazine haritası** (şişeden çıkan X işaretli harita): kullanıcı "biraz saçma geldi, düşünülmesi gerek". **Şimdilik yok**, ileride farklı biçimde düşünülebilir.
+- Kullanıcı 3a'yı denedi: "giriş animasyonu güzel olmuş". Girişteki karakter yeni karakterle (3c) güzelleşecek. Örnek karakter görseli: `docs/ornek-karakter-2.png` (iri kafa, kalın çizgi, kılıcı çapraz tutuyor, hafif gölgelendirme). 3b'ye geçildi.
