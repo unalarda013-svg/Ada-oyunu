@@ -1,12 +1,21 @@
 import { iconURL } from '../game/sprites.js';
 import { xpForLevel } from '../logic/progression.js';
 const $ = id => document.getElementById(id);
-const INV = [['odun', 'odun'], ['tas', 'tas'], ['bakir', 'bakir'], ['bakir_kulce', 'bakir_kulce'], ['lif', 'lif'], ['gem', 'gem'], ['altin', 'altin'], ['mesale', 'mesale_ic']];
+// Alt ikon şeridi: aletler (kademe ikonu), meşale ve kaynaklar. Hiç yazı yok; sayılar köşede.
+const RES = [['mesale', 'mesale_ic', true], ['odun', 'odun', true], ['tas', 'tas', true], ['bakir', 'bakir'], ['bakir_kulce', 'bakir_kulce'], ['lif', 'lif'], ['gem', 'gem']];
 export function initHud() {
-  $('inv').innerHTML = INV.map(([k, ic]) => `<span class="it" id="it-${k}"><img src="${iconURL(ic)}" alt=""><b id="iv-${k}">0</b></span>`).join('');
+  $('inv').innerHTML = `<span class="it"><img src="${iconURL('altin')}" alt="Altın"><b id="iv-altin">0</b></span>`;
+}
+let lastBar = '';
+function renderHotbar(state) {
+  const tools = ['balta', 'kazma', 'kilic'].map(k => `<div class="hc ${k === 'kilic' && state.equipped.silah ? 'on' : ''}"><img src="${iconURL(`${k}_t${state.tools[k]}`)}" alt=""></div>`);
+  const res = RES.filter(([k, , always]) => always || (state.inv[k] || 0) > 0).map(([k, ic]) => `<div class="hc"><img src="${iconURL(ic)}" alt=""><b>${state.inv[k] || 0}</b></div>`);
+  const html = [...tools, ...res].join('');
+  if (html !== lastBar) { lastBar = html; $('hotbar').innerHTML = html; }
 }
 export function updateHud(state, stats, phase) {
-  for (const [k] of INV) { const n = state.inv[k] || 0; $('iv-' + k).textContent = n; $('it-' + k).hidden = n === 0 && !['odun', 'tas', 'altin'].includes(k); }
+  $('iv-altin').textContent = state.inv.altin || 0;
+  renderHotbar(state);
   $('hpb').style.width = Math.max(0, state.hp / stats.maxHp * 100) + '%';
   $('hpt').textContent = `${Math.ceil(Math.max(0, state.hp))}/${Math.round(stats.maxHp)}`;
   $('xpb').style.width = (state.xp / xpForLevel(state.level) * 100) + '%';

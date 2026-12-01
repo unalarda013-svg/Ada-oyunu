@@ -31,7 +31,13 @@ html,body{height:100%;margin:0;background:#1b1430;overflow:hidden}
 #invbtn{position:absolute;top:10px;right:12px;pointer-events:auto;cursor:pointer;font:700 15px var(--font);color:var(--paper);display:flex;gap:8px;align-items:center}
 #invbtn:hover{border-color:var(--gold)}
 #invbtn kbd{color:var(--gold);font-size:16px}
-#goals{position:absolute;top:58px;right:12px;min-width:210px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+#minimap{position:absolute;top:58px;right:12px;width:200px;height:150px;image-rendering:pixelated;border:3px solid var(--line);border-radius:6px;box-shadow:0 3px 0 #0008;background:#2f7fc4}
+#hotbar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;background:#1b1430e0;border:3px solid var(--line);border-radius:8px;box-shadow:0 3px 0 #0008}
+#hotbar .hc{width:52px;height:52px;background:#251c44;border:2px solid var(--line);border-radius:6px;display:grid;place-items:center;position:relative}
+#hotbar .hc.on{border-color:var(--gold);box-shadow:0 0 8px #ffcf4a88}
+#hotbar .hc img{width:34px;height:34px;image-rendering:pixelated}
+#hotbar .hc b{position:absolute;right:4px;bottom:1px;font-size:13px;text-shadow:0 1px 0 #000}
+#goals{position:absolute;top:220px;right:12px;min-width:210px;display:flex;flex-direction:column;gap:4px;font-size:14px}
 #goals h4{margin:0;font-size:12px;letter-spacing:.1em;color:var(--gold)}
 #goals .g{display:flex;gap:6px;align-items:center}
 #goals .g::before{content:"";width:10px;height:10px;border:2px solid var(--paper);border-radius:2px;flex:none}
@@ -92,6 +98,8 @@ kbd{background:#2d2350;border:1px solid var(--line);border-radius:3px;padding:0 
   </div>
   <div id="clock" class="box"><span id="ci">☀</span><div class="dial"><i id="cd"></i></div><span id="ct">Gündüz</span></div>
   <button id="invbtn" class="box"><kbd>I</kbd> Envanter</button>
+  <canvas id="minimap" width="160" height="120"></canvas>
+  <div id="hotbar"></div>
   <div id="goals" class="box"><h4>HEDEFLER</h4><div id="glist"></div></div>
   <div id="banner"></div>
   <div id="prompt" class="box" hidden></div>

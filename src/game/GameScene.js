@@ -21,6 +21,8 @@ import { makeFx } from './fx.js';
 import { makeAudio } from './audio.js';
 import { initHud, updateHud, banner } from '../ui/hud.js';
 import { Panels } from '../ui/panels.js';
+import { renderMinimap } from '../ui/minimap.js';
+import { LIGHTHOUSE } from '../logic/parcels.js';
 import { renderGoals, markDone } from '../ui/goals.js';
 import { checkGoals, tutorialAdvance } from '../logic/goals.js';
 import { nearestLand } from '../logic/land.js';
@@ -296,6 +298,7 @@ export class GameScene extends Phaser.Scene {
     if ((this.saveT += dt) >= CONFIG.autosaveEvery) { this.saveT = 0; this.save(); }
     this.audio.setMode(ph.name); this.audio.tick();
     if ((this.hudT = (this.hudT || 0) + dt) > 0.2) { this.hudT = 0; updateHud(st, this.stats, ph); }
+    if ((this.mapT = (this.mapT || 0) + dt) > 0.5) { this.mapT = 0; renderMinimap(document.getElementById('minimap'), this.land, this.ghosts || [], this.player, LIGHTHOUSE.tile, TILE); }
   }
 
   // ---------- üretim sonrası ----------

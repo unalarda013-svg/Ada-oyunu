@@ -6,6 +6,9 @@ const ev = (f, a) => page.evaluate(f, a);
 const g0 = await ev(() => ({ n: window.__ada.scene.ghosts.length, texts: window.__ada.scene.world.ghostObjs.filter(o => o.type === 'Text').length, altin: window.__ada.state.inv.altin }));
 if (g0.n !== 12 || g0.texts !== 12) fail.push('hayalet parseller ' + JSON.stringify(g0));
 if (g0.altin !== 15) fail.push('başlangıç altını ' + g0.altin);
+await page.waitForTimeout(800);
+const ui = await ev(() => ({ cells: document.querySelectorAll('#hotbar .hc').length, txt: document.getElementById('hotbar').innerText.replace(/[0-9\s]/g, ''), map: getComputedStyle(document.getElementById('minimap')).display !== 'none', gold: document.getElementById('iv-altin').textContent }));
+if (ui.cells < 6 || ui.txt || !ui.map || ui.gold !== '15') fail.push('arayüz ' + JSON.stringify(ui));
 // satın al
 const g = await goShore(page); if (!g) fail.push('kıyı yok');
 await page.keyboard.press('e'); await page.waitForTimeout(150); await page.keyboard.press('e');
