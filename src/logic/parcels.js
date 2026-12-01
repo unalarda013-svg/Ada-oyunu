@@ -16,7 +16,7 @@ export const parcelAt = (tx, ty) => ({ px: Math.floor(tx / PARCEL), py: Math.flo
 
 export function parcelFeature(seed, px, py) {
   if (START_FEATURES[key(px, py)]) return START_FEATURES[key(px, py)];
-  if (isStart(px, py) || isLight(px, py) || hash(seed, px, py) >= 0.25) return null;
+  if (isStart(px, py) || isLight(px, py) || hash(seed, px, py) >= 0.15) return null;
   return FEATURES[Math.floor(hash(seed, px, py, 7) * FEATURES.length)];
 }
 
@@ -31,14 +31,13 @@ function stamp(cells, list, val, has) {
     }
   }
 }
+export const featureTile = (seed, px, py) => ({ tx: px * PARCEL + 1 + Math.floor(hash(seed, px, py, 3) * 2), ty: py * PARCEL + 1 + Math.floor(hash(seed, px, py, 5) * 2) });
 export function buildLand(owned, seed) {
   const cells = new Uint8Array(LAND_W * LAND_H);
   const all = [...START_PARCELS, ...owned.map(k => k.split(',').map(Number))], set = new Set(all.map(([x, y]) => key(x, y)));
   stamp(cells, all, 1, (x, y) => set.has(key(x, y)));
-  for (const [px, py] of all) if (parcelFeature(seed, px, py)) {
-    const x0 = px * PARCEL + 1, y0 = py * PARCEL + 1;
-    for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) cells[(y0 + y) * LAND_W + x0 + x] = 2;
-  }
+  // Doğal engel tek karedir (parselin ortasına yakın), etrafından rahatça geçilir.
+  for (const [px, py] of all) if (parcelFeature(seed, px, py)) { const t = featureTile(seed, px, py); cells[t.ty * LAND_W + t.tx] = 2; }
   stamp(cells, LIGHTHOUSE.parcels, 3, isLight);
   return { w: LAND_W, h: LAND_H, cells };
 }

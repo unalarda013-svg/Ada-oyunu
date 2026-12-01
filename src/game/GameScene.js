@@ -19,7 +19,7 @@ import { Monsters } from './monsters.js';
 import { Lighting } from './lighting.js';
 import { makeFx } from './fx.js';
 import { makeAudio } from './audio.js';
-import { initHud, updateHud, banner } from '../ui/hud.js';
+import { initHud, updateHud, banner, hotbarItems } from '../ui/hud.js';
 import { Panels } from '../ui/panels.js';
 import { renderMinimap } from '../ui/minimap.js';
 import { LIGHTHOUSE } from '../logic/parcels.js';
@@ -59,7 +59,7 @@ export class GameScene extends Phaser.Scene {
     initHud();
     this.saveT = 0;
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.save(); });
-    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,T,E,C,I,K,M,ESC');
+    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,T,E,C,I,K,M,ESC,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN,EIGHT,NINE');
     this.flags = {};
     this.panels = new Panels(this);
     this.placer = new Placer(this);
@@ -71,6 +71,9 @@ export class GameScene extends Phaser.Scene {
     this.keys.ESC.on('down', () => { if (this.placer.active) return this.placer.cancel(); if (this.plotPreview) return this.cancelPlot(); this.panels.isOpen ? this.panels.close() : this.panels.open('menu'); });
     this.keys.E.on('down', () => { if (this.paused) return; if (this.placer.active) this.placer.confirm(); else this.landAction(); });
     this.keys.M.on('down', () => { this.audio.toggle(); banner(`Ses ${this.audio.muted ? 'kapalı' : 'açık'}`); if (this.panels.name === 'menu') this.panels.render(); });
+    ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE'].forEach((k, i) => this.keys[k].on('down', () => !this.paused && free() && this.selectHand(i)));
+    document.getElementById('hotbar').onclick = e => { const c = e.target.closest('[data-i]'); if (c && !this.paused && free()) this.selectHand(+c.dataset.i); };
+    document.getElementById('goalsh').onclick = () => { const g = document.getElementById('goals'); g.classList.toggle('mini'); document.getElementById('goalsh').textContent = g.classList.contains('mini') ? 'HEDEF ▸' : 'HEDEFLER ▾'; };
     document.getElementById('invbtn').onclick = () => free() && this.panels.toggle('canta');
     this.cameras.main.setBounds(-TILE * 10, -TILE * 10, LAND_W * TILE + TILE * 20, LAND_H * TILE + TILE * 20);
     this.cameras.main.startFollow(this.player.spr, true, 0.12, 0.12);
@@ -182,6 +185,18 @@ export class GameScene extends Phaser.Scene {
   }
 
   // ---------- meşale ----------
+  // Şeritten eşya seç: elde görünür; meşale seçilince yerleştirme başlar.
+  selectHand(i) {
+    const it = hotbarItems(this.state)[i]; if (!it) return;
+    this.state.hand = i; this.sfx('click');
+    if (it.id === 'mesale') this.startTorch();
+  }
+  updateHand() {
+    const it = hotbarItems(this.state)[this.state.hand || 0] || hotbarItems(this.state)[0], p = this.player;
+    if (!this.handImg) this.handImg = this.add.image(0, 0, it.icon + '0').setScale(S * 0.75).setOrigin(0.2, 0.9);
+    const left = p.face && p.face.x < 0;
+    this.handImg.setTexture(it.icon + '0').setFlipX(left).setPosition(p.x + (left ? -1 : 1) * TILE * 0.32, p.y - TILE * 0.28).setDepth(p.y + 1).setVisible(!p.invulnerable);
+  }
   // T: meşale önizlemesi; malzeme yerleştirince harcanır.
   startTorch() {
     const inv = this.state.inv;
@@ -293,7 +308,7 @@ export class GameScene extends Phaser.Scene {
       if (done.length) { markDone(done); banner('Hedef tamamlandı: ' + done[0].ad, '#7fe08a'); this.sfx('level'); }
       renderGoals(st);
     }
-    this.placer.update();
+    this.placer.update(); this.updateHand();
     this.updatePrompt();
     if ((this.saveT += dt) >= CONFIG.autosaveEvery) { this.saveT = 0; this.save(); }
     this.audio.setMode(ph.name); this.audio.tick();

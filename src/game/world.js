@@ -6,7 +6,6 @@ export const tileToWorld = (tx, ty) => ({ x: (tx + 0.5) * TILE, y: (ty + 0.5) * 
 export const worldToTile = (x, y) => ({ tx: Math.floor(x / TILE), ty: Math.floor(y / TILE) });
 const hash = (x, y, k = 0) => { let h = (x * 374761393 + y * 668265263 + k * 1442695041) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
-const FEAT = { gol: ['#3a8fd4', '#6fbfee', '#e8cf8e'], kaya: ['#6a6a78', '#9a9aa8', '#4a4a56'], orman: ['#2c6230', '#3f8a3a', '#1f4a22'] };
 
 // Deniz, kıyı, çimen, doğal engeller ve fener adasını çizer; parsel yükselmesini ve hayalet parselleri yönetir.
 export class World {
@@ -52,19 +51,27 @@ export class World {
       g.fillStyle = (tx + ty) % 2 ? '#58a84a' : '#5cad4d'; g.fillRect(x, y, 16, 16);
       for (let i = 0; i < 10; i++) { g.fillStyle = hash(tx, ty, i) < 0.5 ? '#4c973f' : '#6cbd58'; g.fillRect(x + Math.floor(hash(tx, ty, i + 20) * 16), y + Math.floor(hash(tx, ty, i + 40) * 16), 1, 2); }
       if (c === 1 && hash(tx, ty, 99) < 0.05) { g.fillStyle = ['#ffe14d', '#ff8ab0', '#ffffff', '#a0c8ff'][Math.floor(hash(tx, ty, 98) * 4)]; g.fillRect(x + 4 + Math.floor(hash(tx, ty, 97) * 8), y + 4 + Math.floor(hash(tx, ty, 96) * 8), 2, 2); }
-      if (c === 2) this.drawFeature(g, tx, ty, x, y);
     }
+    if (c === 2) this.drawFeature(g, tx, ty, x, y);
     g.restore();
   }
-  // 2x2 doğal engel: göl, kaya öbeği ya da sık orman; dış köşeleri yuvarlak.
+  // Tek karelik doğal engel: küçük göl, büyük kaya ya da sık çalı.
   drawFeature(g, tx, ty, x, y) {
-    const { px, py } = parcelAt(tx, ty), f = parcelFeature(this.seed, px, py) || 'kaya', [a, b, e] = FEAT[f];
-    const lx = tx - px * PARCEL - 1, ly = ty - py * PARCEL - 1, cx = x + (lx ? 0 : 16), cy = y + (ly ? 0 : 16);
-    g.save(); g.beginPath(); g.arc(cx, cy, 15, 0, Math.PI * 2); g.clip();
-    g.fillStyle = e; g.fillRect(x, y, 16, 16);
-    g.beginPath(); g.arc(cx, cy, 13, 0, Math.PI * 2); g.fillStyle = a; g.fill();
-    for (let i = 0; i < 6; i++) { g.fillStyle = b; g.fillRect(x + 2 + Math.floor(hash(tx, ty, i + 50) * 11), y + 2 + Math.floor(hash(tx, ty, i + 60) * 11), f === 'gol' ? 3 : 2, f === 'gol' ? 1 : 2); }
-    g.restore();
+    const { px, py } = parcelAt(tx, ty), f = parcelFeature(this.seed, px, py) || 'kaya', cx = x + 8, cy = y + 8;
+    const disc = (r, col, ox = 0, oy = 0) => { g.beginPath(); g.arc(cx + ox, cy + oy, r, 0, Math.PI * 2); g.fillStyle = col; g.fill(); };
+    if (f === 'gol') {
+      disc(8, '#e8cf8e'); disc(7, '#2f7fc4'); disc(5, '#3a8fd4', -1, -1);
+      g.fillStyle = '#e8fbff'; g.fillRect(cx - 4, cy - 3, 3, 1); g.fillRect(cx + 1, cy + 2, 2, 1);
+      g.fillStyle = '#3f8a3a'; g.fillRect(x + 1, y + 4, 1, 4); g.fillRect(x + 14, y + 9, 1, 4);
+    } else if (f === 'kaya') {
+      disc(7, 'rgba(0,0,0,.25)', 1, 2); disc(7, '#3a3a46'); disc(6, '#6e6e7e'); disc(4, '#a4a4b4', -2, -2);
+      g.fillStyle = '#2a2a34'; g.fillRect(cx + 1, cy - 2, 1, 5); g.fillRect(cx - 3, cy + 2, 3, 1);
+    } else {
+      disc(7, 'rgba(0,0,0,.25)', 1, 2);
+      for (const [ox, oy, r] of [[-3, 1, 5], [3, 1, 5], [0, -3, 5]]) disc(r, '#1f4a22', ox, oy);
+      for (const [ox, oy, r] of [[-3, 0, 4], [3, 0, 4], [0, -4, 4]]) disc(r, '#3f8a3a', ox, oy);
+      g.fillStyle = '#8fd46a'; g.fillRect(cx - 4, cy - 2, 2, 1); g.fillRect(cx + 1, cy - 6, 2, 1);
+    }
   }
   redraw(x0 = 0, y0 = 0, x1 = LAND_W - 1, y1 = LAND_H - 1) {
     const g = this.ctx;

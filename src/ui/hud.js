@@ -7,10 +7,14 @@ export function initHud() {
   $('inv').innerHTML = `<span class="it"><img src="${iconURL('altin')}" alt="Altın"><b id="iv-altin">0</b></span>`;
 }
 let lastBar = '';
+// Şeritteki eşyalar sırayla (1-9 tuşları bunları seçer).
+export function hotbarItems(state) {
+  return [...['balta', 'kazma', 'kilic'].map(k => ({ id: k, icon: `${k}_t${state.tools[k]}` })),
+    ...RES.filter(([k, , always]) => always || (state.inv[k] || 0) > 0).map(([k, ic]) => ({ id: k, icon: ic, n: state.inv[k] || 0 }))];
+}
 function renderHotbar(state) {
-  const tools = ['balta', 'kazma', 'kilic'].map(k => `<div class="hc ${k === 'kilic' && state.equipped.silah ? 'on' : ''}"><img src="${iconURL(`${k}_t${state.tools[k]}`)}" alt=""></div>`);
-  const res = RES.filter(([k, , always]) => always || (state.inv[k] || 0) > 0).map(([k, ic]) => `<div class="hc"><img src="${iconURL(ic)}" alt=""><b>${state.inv[k] || 0}</b></div>`);
-  const html = [...tools, ...res].join('');
+  const hand = state.hand || 0;
+  const html = hotbarItems(state).slice(0, 9).map((it, i) => `<div class="hc ${i === hand ? 'on' : ''}" data-i="${i}"><i>${i + 1}</i><img src="${iconURL(it.icon)}" alt="">${it.n !== undefined ? `<b>${it.n}</b>` : ''}</div>`).join('');
   if (html !== lastBar) { lastBar = html; $('hotbar').innerHTML = html; }
 }
 export function updateHud(state, stats, phase) {

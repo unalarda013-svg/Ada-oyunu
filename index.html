@@ -38,7 +38,11 @@ html,body{height:100%;margin:0;background:#1b1430;overflow:hidden}
 #hotbar .hc img{width:34px;height:34px;image-rendering:pixelated}
 #hotbar .hc b{position:absolute;right:4px;bottom:1px;font-size:13px;text-shadow:0 1px 0 #000}
 #goals{position:absolute;top:220px;right:12px;min-width:210px;display:flex;flex-direction:column;gap:4px;font-size:14px}
-#goals h4{margin:0;font-size:12px;letter-spacing:.1em;color:var(--gold)}
+#goals h4{margin:0;font-size:12px;letter-spacing:.1em;color:var(--gold);pointer-events:auto;cursor:pointer;user-select:none}
+#goals{max-width:270px;font-size:13px!important;padding:5px 9px}
+#goals.mini .g:not(:first-child){display:none}
+#hotbar{pointer-events:auto}#hotbar .hc{cursor:pointer}
+#hotbar .hc i{position:absolute;left:4px;top:1px;font:600 11px var(--font);font-style:normal;opacity:.6}
 #goals .g{display:flex;gap:6px;align-items:center}
 #goals .g::before{content:"";width:10px;height:10px;border:2px solid var(--paper);border-radius:2px;flex:none}
 #goals .g.done{color:var(--xp);animation:pop .6s} #goals .g.done::before{background:var(--xp);border-color:var(--xp)}
@@ -100,7 +104,7 @@ kbd{background:#2d2350;border:1px solid var(--line);border-radius:3px;padding:0 
   <button id="invbtn" class="box"><kbd>I</kbd> Envanter</button>
   <canvas id="minimap" width="160" height="120"></canvas>
   <div id="hotbar"></div>
-  <div id="goals" class="box"><h4>HEDEFLER</h4><div id="glist"></div></div>
+  <div id="goals" class="box mini"><h4 id="goalsh">HEDEF ▸</h4><div id="glist"></div></div>
   <div id="banner"></div>
   <div id="prompt" class="box" hidden></div>
   <div id="panel" hidden></div>
