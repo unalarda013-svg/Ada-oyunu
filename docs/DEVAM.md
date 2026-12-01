@@ -1,5 +1,14 @@
 # Kaldığımız yer (devir notu)
 
+> **DURUM (2026-12-01): PROJE ERTELENDİ.** Kullanıcı: "Bu oyun arkadaşla eğlencesine konuştuğumuz bir oyundu, erteliyorum; başka (satılacak) bir oyuna geçiyorum." Geri dönülünce buradan devam edilir.
+>
+> **Geri dönüşte ilk yapılacaklar:**
+> 1. Doğal engelleri (göl/kaya/orman, `parcelFeature`) **kaldır** — kullanıcı: "göl falan yapmana gerek yok, alınamayan yerleri sonra ekleriz" (başlangıç göleti dahil). Testleri (`tests/parcels.test.js`) buna göre güncelle.
+> 2. Sonra Sürüm 3c (karakter: fener bekçisi, canavarlar, savaş, sal ile gelen tüccar) → 3d (maden). Ayrıntılar aşağıda ve `docs/superpowers/specs/2026-11-29-surum-3-design.md`.
+> 3. Dallar: `main` (temel), `surum-2`, `surum-3` (en güncel; 3a + 3b + düzeltmeler). surum-2/surum-3 henüz main'e aktarılmadı (kullanıcıya sorulacak).
+> 4. Son önizleme: https://claude.ai/artifact/NsSeQ7KC7nmLAtF4a5AQ4o (Sürüm 3b + düzeltmeler: küçük hedef paneli, 1-9 ile eldeki eşya, tek karelik engeller).
+> 5. Kullanıcıyla çalışma şekli: daha hızlı ilerle; küçük işlerde uzun plan yazma, doğrudan yap-test et-gönder. Görsel kararlarda önce örnek resim göster.
+
 Yeni oturum: önce bunu, sonra `CLAUDE.md` ve tasarım belgesini oku. Kullanıcıyla Türkçe, sade konuş.
 
 ## Durum
