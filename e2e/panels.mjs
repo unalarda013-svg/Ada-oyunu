@@ -1,5 +1,5 @@
 // Paneller ve toprak satın alma testi.
-import { openGame } from './smoke.mjs';
+import { openGame, goShore } from './smoke.mjs';
 const { page, errors, close } = await openGame('?hizli');
 const fail = [];
 const panelOpen = () => page.evaluate(() => !document.getElementById('panel').hidden);
@@ -30,14 +30,14 @@ await page.evaluate(() => { window.__ada.state.sp = 2; });
 await page.keyboard.press('k'); await page.waitForTimeout(150); await page.click('[data-act=learn][data-v=sandik_sansi]'); await page.keyboard.press('Escape');
 if ((await page.evaluate(() => window.__ada.stats.chestChance)) <= 0) fail.push('yetenek işlemedi');
 // toprak satın al: kıyıya ışınla, E, E
-const land0 = await page.evaluate(() => { const s = window.__ada.scene; s.state.inv.gem = 50; const T = 48; let x = 48.5 * T, y = 36.5 * T; while (s.world.isWalkable(x + T * 0.5, y)) x += T * 0.25; s.player.setPos(x, y); return s.land.cells.reduce((a, b) => a + b, 0); });
+await page.evaluate(() => { window.__ada.state.inv.altin = 50; });
+const g = await goShore(page); if (!g) fail.push('kıyı bulunamadı');
 await page.waitForTimeout(300);
-const prompt = await page.evaluate(() => !document.getElementById('prompt').hidden);
-if (!prompt) fail.push('kıyıda toprak yükseltme yazısı çıkmadı');
+if (!(await page.evaluate(() => !document.getElementById('prompt').hidden && document.getElementById('prompt').textContent.includes('altın')))) fail.push('kıyıda toprak yükseltme yazısı çıkmadı');
 await page.keyboard.press('e'); await page.waitForTimeout(200); await page.keyboard.press('e');
-await page.waitForFunction(n => window.__ada.land.cells.reduce((a, b) => a + b, 0) > n, land0, { timeout: 20000 }).catch(() => fail.push('toprak yükselmedi'));
-const after = await page.evaluate(() => ({ p: window.__ada.state.purchases, gem: window.__ada.state.inv.gem }));
-if (after.p !== 1 || after.gem !== 47) fail.push('satın alma kaydı ' + JSON.stringify(after));
+await page.waitForFunction(() => window.__ada.state.parcels.length === 1 && !window.__ada.scene.rising, null, { timeout: 20000 }).catch(() => fail.push('toprak yükselmedi'));
+const after = await page.evaluate(([px, py]) => ({ p: window.__ada.state.purchases, altin: window.__ada.state.inv.altin, walk: window.__ada.scene.land.cells[(py * 4 + 2) * 160 + px * 4 + 2] }), g ? [g.px, g.py] : [0, 0]);
+if (g && (after.p !== 1 || after.altin !== 50 - g.price || after.walk === 0)) fail.push('satın alma kaydı ' + JSON.stringify(after));
 await page.waitForTimeout(800);
 const goals = await page.evaluate(() => document.getElementById('glist').textContent);
 if (!goals) fail.push('hedef paneli boş');

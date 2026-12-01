@@ -1,5 +1,5 @@
 // İlk dakikalar: topla → tezgâh → meşale → geceyi atlat → toprak yükselt. Ulaşılan hedefleri yazdırır.
-import { openGame, placeNear } from './smoke.mjs';
+import { openGame, placeNear, goShore } from './smoke.mjs';
 const { page, errors, close } = await openGame('?hizli');
 const fail = [];
 const S = () => page.evaluate(() => ({ inv: { ...window.__ada.state.inv }, done: [...window.__ada.state.goalsDone], lv: window.__ada.state.level, nights: window.__ada.state.nightsSurvived }));
@@ -12,7 +12,6 @@ async function harvest(kind, until) {
 }
 await page.keyboard.down('ArrowDown'); await page.waitForTimeout(300); await page.keyboard.up('ArrowDown');
 await harvest('tree', () => window.__ada.state.inv.odun >= 14);
-await harvest('crystal', () => window.__ada.state.inv.gem >= 4);
 await page.keyboard.press('c'); await page.waitForTimeout(150);
 await page.click('[data-act=craft][data-v=tezgah]').catch(() => fail.push('tezgâh düğmesi yok'));
 await page.waitForTimeout(300); if (!(await placeNear(page))) fail.push('tezgâh yeri bulunamadı');
@@ -24,7 +23,7 @@ await page.waitForTimeout(6000);
 await page.evaluate(() => { window.__ada.state.hp = 100; window.__ada.state.time = 114; });
 await page.waitForFunction(() => window.__ada.state.nightsSurvived >= 1, null, { timeout: 30000 }).catch(() => fail.push('gece atlatılamadı'));
 // toprak yükselt
-await page.evaluate(() => { const s = window.__ada.scene; const T = 48; let x = 48.5 * T, y = 36.5 * T; while (s.world.isWalkable(x, y + T * 0.5)) y += T * 0.25; s.player.setPos(x, y); });
+if (!(await goShore(page))) fail.push('kıyı bulunamadı');
 await page.waitForTimeout(300);
 await page.keyboard.press('e'); await page.waitForTimeout(200); await page.keyboard.press('e');
 await page.waitForFunction(() => window.__ada.state.purchases >= 1, null, { timeout: 10000 }).catch(() => fail.push('toprak alınamadı'));

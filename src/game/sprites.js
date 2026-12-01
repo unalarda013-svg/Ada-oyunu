@@ -6,8 +6,7 @@ const BASE_SPR = {
   tree:{pal:{g:'#3f8a3a',G:'#5bb04a',L:'#8fd46a',d:'#2c6230',w:'#6b4325',W:'#8a5a32'},frames:[[
     '......gggg......','....gggGGggg....','...ggGGGGGGgg...','..gggGGLGGGggg..','..ggGGLLGGGGgg..','.gggGGGGGGGgggg.','.ggdGGGGGGGGdgg.','.gggGGGGLGGGggg.','..ggdGGGGGGdgg..','..gggddGGddggg..','...ggdddddggg...','....gggggggg....','......wWWw......','......wWWw......','......wWWw......','.....wwWWww.....']]},
   stump:{pal:{w:'#6b4325',W:'#8a5a32',y:'#c9a06a'},frames:[['..wwwwww..','.wWWWWWWw.','.wWyyyyWw.','.wWWWWWWw.','..wwwwww..']]},
-  rock:{pal:{k:'#4e4e5c',K:'#8a8a98',L:'#c4c4d2'},frames:[[
-    '....kkkkk.....','..kkKKKKKkk...','.kKKKLLKKKKk..','.kKKLLKKKKKkk.','kKKKKKKKKKKKkk','kKKKKKKKKKKKKk','kkKKKKKKKKKKkk','.kkkKKKKKKkkk.','...kkkkkkkk...']]},
+  rock:{pal:{k:'#3a3a46',K:'#6e6e7e',L:'#a4a4b4',H:'#d8d8e6',d:'#50505e',c:'#2a2a34'},frames:[['....kkkkkk....','..kkLLHHLLkk..','.kLLHHLLKKKdk.','.kLHLKKKcKKdk.','kKLKKKKKcKKKdk','kKKKcKKKKcKKdk','kKKKKcKKKKKddk','kdKKKKKKKKdddk','.kddKKKKKdddk.','..kkdddddddk..','....kkkkkkk...']]},
   crystal:{pal:{k:'#4e4e5c',K:'#8a8a98',L:'#c4c4d2',c:'#3fa8e8',C:'#c8f2ff',m:'#6fd3ff'},frames:[[
     '......cC......','..c...cCc..cC.','..cC..cmc..cm.','..cm..cmc..c..','.kcckkcmckkk..','.kKKKLLKKKKk..','.kKKLLKKKKKkk.','kKKKKKKKKKKKkk','kKKKKKKKKKKKKk','kkKKKKKKKKKKkk','.kkkKKKKKKkkk.','...kkkkkkkk...']]},
   rubble:{pal:{k:'#4e4e5c',K:'#8a8a98'},frames:[['..kk...kk.','.kKKk.kKk.','kKKKkkKKKk','.kkkk.kkk.']]},
@@ -37,8 +36,7 @@ const NEW_SPR = {
     'aaaabbbbcccwccbbaaaabbbbcccwccbb','aaabbbbbccccbbbbaaabbbbbccccbbbb','aabbbbbbbbbbbbbaaabbbbbbbbbbbbba','abbbbbbbbbbbbbaaabbbbbbbbbbbbbaa',
     'bbbbbbbbbbbbbaaabbbbbbbbbbbbbaaa','bbbbbbbbbbbbaaaabbbbbbbbbbbbaaaa','bbbbbbbbbbbaaaaabbbbbbbbbbbaaaaa','bbbbccbbbbaaaaaabbbbccbbbbaaaaaa',
     'bbbccccbbaaaaaaabbbccccbbaaaaaaa','bbcccwccaaaaaaaabbcccwccaaaaaaaa','bbbccccaaaaaaaaabbbccccaaaaaaaaa','bbbbbbaaaaaaaaaabbbbbbaaaaaaaaaa']]},
-  copper:{pal:{k:'#4e4e5c',K:'#8a8a98',L:'#c4c4d2',o:'#c8743a',O:'#f0a060'},frames:[[
-    '....kkkkk.....','..kkKKoKKkk...','.kKoOLKKoOKk..','.kKKLLKKKoKkk.','kKoKKKoOKKKKkk','kKOoKKKKKoOKKk','kkKKKoKKKKKKkk','.kkkKKKKoKkkk.','...kkkkkkkk...']]},
+  copper:{pal:{k:'#3a3a46',K:'#6e6e7e',L:'#a4a4b4',H:'#d8d8e6',d:'#50505e',c:'#2a2a34',o:'#c8743a',O:'#f0a060',Y:'#ffe0a0'},frames:[['....kkkkkk....','..kkLLHHLLkk..','.kLLHoOLKKKdk.','.kLHLKoYoKKdk.','kKLKKKKOoKKKdk','kKOoKKKKKKoKdk','kKKOYKKKKoOddk','kdKKoKKKKKdddk','.kddKKKoOdddk.','..kkdddddddk..','....kkkkkkk...']]},
   tezgah:{pal:{w:'#6b4325',W:'#a86a38',y:'#e0b070',k:'#3a2412',s:'#9aa3b5'},frames:[[
     '..............','..s.......ss..','.sss......ss..','yyyyyyyyyyyyyy','WWWWWWWWWWWWWW','wWWWWWWWWWWWWw','wk..........kw','wk..........kw','wk..wwwwww..kw','wk..........kw','wk..........kw']]},
   firin:{pal:{k:'#3a3a46',K:'#7a7a88',L:'#a8a8b6',r:'#ff6a2e',f:'#ffb02e',F:'#fff0a0'},frames:[[

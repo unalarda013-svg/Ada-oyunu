@@ -33,6 +33,18 @@ export async function placeNear(page) {
   await page.mouse.move(pt.x, pt.y); await page.waitForTimeout(100); await page.mouse.click(pt.x, pt.y); await page.waitForTimeout(200);
   return true;
 }
+// Oyuncuyu alınabilir bir parselin kıyısına ışınlar. Başarılıysa o parsel ({px,py,price}).
+export async function goShore(page) {
+  return page.evaluate(() => {
+    const s = window.__ada.scene, T = 48, P = 4, L = s.land;
+    for (const g of s.ghosts) for (let ty = g.py * P - 1; ty <= g.py * P + P; ty++) for (let tx = g.px * P - 1; tx <= g.px * P + P; tx++) {
+      if (L.cells[ty * L.w + tx] !== 1) continue;
+      s.player.setPos((tx + 0.5) * T, (ty + 0.5) * T + T * 0.2);
+      const q = s.nearParcel(); if (q && q.px === g.px && q.py === g.py) return { px: g.px, py: g.py, price: g.price };
+    }
+    return null;
+  });
+}
 export async function openGame(query = '?hizli') {
   const { srv, url } = await startServer();
   const browser = await chromium.launch();

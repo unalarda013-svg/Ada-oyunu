@@ -8,16 +8,16 @@ await page.evaluate(() => { const s = window.__ada.scene; s.state.hp = 5; s.hurt
 await reload();
 const hp = await page.evaluate(() => { const s = window.__ada.scene; const h0 = s.state.hp; s.hurtPlayer(10); return { h0, h1: s.state.hp }; });
 if (!(hp.h0 > 0 && hp.h1 < hp.h0)) fail.push('ölüm sonrası kayıt: ' + JSON.stringify(hp));
-// M1: kırılan kristal yenileyince geri gelmemeli
-const before = await page.evaluate(() => { const s = window.__ada.scene; const r = s.res.find(r => r.k === 'crystal'); s.player.setPos(r.x + 40, r.y); return s.state.inv.gem; });
-await page.waitForFunction(() => window.__ada.scene.res.find(r => r.k === 'crystal').dead, null, { timeout: 30000 }).catch(() => fail.push('kristal kırılmadı'));
+// M1: kırılan taş yenileyince geri gelmemeli
+await page.evaluate(() => { const s = window.__ada.scene; const r = s.res.find(r => r.k === 'rock'); s.player.setPos(r.x + 40, r.y); });
+await page.waitForFunction(() => window.__ada.scene.res.find(r => r.k === 'rock' && r.tx === 84).dead, null, { timeout: 30000 }).catch(() => fail.push('taş kırılmadı'));
 await page.evaluate(() => window.__ada.scene.save());
 await reload();
-if (!(await page.evaluate(() => window.__ada.scene.res.find(r => r.k === 'crystal').dead))) fail.push('yenileyince kristal geri geldi');
+if (!(await page.evaluate(() => window.__ada.scene.res.find(r => r.k === 'rock' && r.tx === 84)?.dead))) fail.push('yenileyince taş geri geldi');
 // I4: denizin üstünde ölen canavarın ganimeti karaya düşer; canavar denize yürümez
-const r = await page.evaluate(() => { const s = window.__ada.scene, T = 48; const x = 48.5 * T + 12 * T, y = 36.5 * T;
+const r = await page.evaluate(() => { const s = window.__ada.scene, T = 48; const x = 82.5 * T + 12 * T, y = 62.5 * T;
   s.applyDrop({ kind: 'chest', chest: 'tahta' }, x, y); const p = s.pickups[s.pickups.length - 1];
-  let mx = 48.5 * T; while (s.world.isWalkable(mx + T * 0.6, 36.5 * T)) mx += T * 0.25; s.monsters.add('golge', mx, 36.5 * T, 0); s.player.setPos(48.5 * T + 30 * T, 36.5 * T);
+  let mx = 82.5 * T; while (s.world.isWalkable(mx + T * 0.6, 62.5 * T)) mx += T * 0.25; s.monsters.add('golge', mx, 62.5 * T, 0); s.player.setPos(82.5 * T + 30 * T, 62.5 * T);
   return { onLand: s.world.isWalkable(p.x, p.y - 4) }; });
 if (!r.onLand) fail.push('ganimet denizde kaldı');
 await page.waitForTimeout(3000);

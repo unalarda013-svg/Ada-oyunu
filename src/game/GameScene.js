@@ -4,7 +4,9 @@ import { RARITY } from '../data/equipment.js';
 import { makeRng } from '../logic/rng.js';
 import { phaseAt } from '../logic/daycycle.js';
 import { newState } from '../logic/state.js';
-import { createLand, isLand, LAND_W, LAND_H } from '../logic/land.js';
+import { isLand, LAND_W, LAND_H } from '../logic/land.js';
+import { buildLand, buyableParcels, parcelPrice, parcelAt, CAMP_TILE, PARCEL, key } from '../logic/parcels.js';
+import { START_NODES, TREE_KINDS, parcelNodes, RESOURCE_CAP, pickRespawn, canMine, hitDamage, chooseKind } from '../logic/resources.js';
 import { computeStats, toolPower } from '../logic/stats.js';
 import { addXp } from '../logic/progression.js';
 import { serialize, deserialize } from '../logic/save.js';
@@ -21,8 +23,7 @@ import { initHud, updateHud, banner } from '../ui/hud.js';
 import { Panels } from '../ui/panels.js';
 import { renderGoals, markDone } from '../ui/goals.js';
 import { checkGoals, tutorialAdvance } from '../logic/goals.js';
-import { coastCandidates, generatePlot, plotCost, plotSize, nearestLand } from '../logic/land.js';
-import { choosePlotContent } from '../logic/plotcontent.js';
+import { nearestLand } from '../logic/land.js';
 import { STRUCTURES } from '../data/items.js';
 import { Placer } from './placer.js';
 import { nearStations } from '../logic/stations.js';
@@ -35,12 +36,14 @@ export const RES_DEF = {
   tree: { hp: 4, r: 0.3, tool: 'balta', xp: 2, dead: 'stump' }, rock: { hp: 5, r: 0.45, tool: 'kazma', xp: 3, dead: 'rubble' },
   crystal: { hp: 6, r: 0.45, tool: 'kazma', xp: 5, dead: 'rubble' }, copper: { hp: 6, r: 0.45, tool: 'kazma', xp: 4, dead: 'rubble' },
 };
-const RES_NAMES = { odun: 'odun', tas: 'taş', gem: 'gök taşı', bakir: 'bakır', lif: 'lif', bakir_kulce: 'bakır külçe' };
-const RES_ICON = { odun: 'odun0', tas: 'tas0', gem: 'gem0', bakir: 'bakir0', lif: 'lif0', bakir_kulce: 'bakir_kulce0' };
-const RES_COL = { odun: '#e0b070', tas: '#d0d0de', gem: '#6fd3ff', bakir: '#f0a060', lif: '#b0d878', bakir_kulce: '#ffc08a' };
+const RES_NAMES = { odun: 'odun', tas: 'taş', gem: 'gök taşı', bakir: 'bakır', lif: 'lif', bakir_kulce: 'bakır külçe', altin: 'altın' };
+const RES_ICON = { odun: 'odun0', tas: 'tas0', gem: 'gem0', bakir: 'bakir0', lif: 'lif0', bakir_kulce: 'bakir_kulce0', altin: 'altin0' };
+const RES_COL = { odun: '#e0b070', tas: '#d0d0de', gem: '#6fd3ff', bakir: '#f0a060', lif: '#b0d878', bakir_kulce: '#ffc08a', altin: '#ffcf4a' };
 
 export class GameScene extends Phaser.Scene {
   constructor() { super('game'); }
+  // Kenney ağaç çizimleri (CC0)
+  preload() { for (const k of TREE_KINDS) if (k.startsWith('k_')) { const [, pack, n] = k.split('_'); this.load.image(k, `assets/tiles/${pack}/tile_${n}.png`); } }
 
   create() {
     registerTextures(this);
@@ -49,7 +52,7 @@ export class GameScene extends Phaser.Scene {
     this.sfx = n => this.audio.sfx(n);
     this.rng = makeRng(Date.now() & 0xffffffff);
     let raw = null; try { raw = localStorage.getItem(CONFIG.saveKey); } catch {}
-    const saved = deserialize(raw);
+    const loaded = deserialize(raw), saved = loaded;
     this.boot(saved);
     initHud();
     this.saveT = 0;
@@ -71,6 +74,7 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.startFollow(this.player.spr, true, 0.12, 0.12);
     window.__ada = this.debugApi();
     if (raw && !saved) banner('Kayıt okunamadı, yeni oyun başladı', '#ff8a9a');
+    else if (loaded?.migrated) { banner('Yeni sürüm: dünya yeniden kuruldu. İlerlemen korundu.', '#ffe08a'); this.save(); }
     else banner(saved ? 'Tekrar hoş geldin' : 'Ada', '#ffe08a');
     if (!saved && CONFIG.intro) this.playIntro();
   }
@@ -89,16 +93,18 @@ export class GameScene extends Phaser.Scene {
     this.state.introSeen = true; this.paused = false; this.save();
   }
 
-  save() { if (this.resetting) return; try { localStorage.setItem(CONFIG.saveKey, serialize(this.state, this.land)); } catch {} }
+  save() { if (this.resetting) return; try { localStorage.setItem(CONFIG.saveKey, serialize(this.state)); } catch {} }
 
   boot(saved) {
     this.state = saved?.state || newState(Math.floor(Math.random() * 1e9));
-    this.land = saved?.land || createLand(makeRng(START_SEED));
-    if (!this.state.resNodes) this.state.resNodes = this.startResources();
-    this.world = new World(this, this.land);
-    this.res = []; this.pickups = [];
-    for (const n of this.state.resNodes) { const r = this.addRes(n.k, n.tx, n.ty, n); if (n.dead) { r.dead = true; r.regrow = n.regrow || 45; r.img.setTexture(RES_DEF[n.k].dead + '0'); } }
-    const c = tileToWorld(48, 36);
+    this.land = buildLand(this.state.parcels, START_SEED);
+    if (!this.state.resNodes) this.state.resNodes = START_NODES.map(n => ({ ...n }));
+    this.state.resNodes = this.state.resNodes.filter(n => n.k !== 'crystal' && isLand(this.land, n.tx, n.ty));
+    this.world = new World(this, this.land, START_SEED);
+    this.res = []; this.pickups = []; this.respawnT = 40;
+    for (const n of this.state.resNodes) { const r = this.addRes(n.k, n.tx, n.ty, n); if (n.dead) { r.dead = true; r.gone = n.gone ?? 30; r.img.setTexture(RES_DEF[n.k].dead + '0'); } }
+    this.refreshGhosts();
+    const c = tileToWorld(CAMP_TILE.tx, CAMP_TILE.ty);
     this.camp = { x: c.x, y: c.y };
     this.fire = this.add.image(c.x, c.y + TILE * 0.3, 'fire0').setScale(S).setOrigin(0.5, 1).setDepth(c.y);
     this.placedImgs = (this.state.placed || []).map(p => this.add.image(p.x, p.y, p.id + '0').setScale(S).setOrigin(0.5, 1).setDepth(p.y));
@@ -111,28 +117,11 @@ export class GameScene extends Phaser.Scene {
     if (!(this.state.hp > 0)) this.state.hp = this.stats.maxHp;
   }
 
-  startResources() {
-    const rng = makeRng(START_SEED + 1), out = [];
-    const want = { tree: 7, rock: 3, crystal: 1 };
-    for (const [k, n] of Object.entries(want)) {
-      let placed = 0, tries = 0;
-      while (placed < n && tries++ < 400) {
-        const tx = 40 + Math.floor(rng() * 17), ty = 29 + Math.floor(rng() * 15);
-        if (!this.freeTile(tx, ty, out) || Math.hypot(tx - 48, ty - 36) < 2.2) continue;
-        out.push({ k, tx, ty }); placed++;
-      }
-    }
-    return out;
-  }
-  freeTile(tx, ty, nodes) {
-    if (!isLand(this.land, tx, ty) || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !isLand(this.land, tx + dx, ty + dy))) return false;
-    return !nodes.some(o => Math.hypot(o.tx - tx, o.ty - ty) < 1.5);
-  }
-
   addRes(k, tx, ty, saved = null) {
     const p = tileToWorld(tx, ty), d = RES_DEF[k];
-    const img = this.add.image(p.x, p.y + TILE * 0.4, k + '0').setScale(S).setOrigin(0.5, 1).setDepth(p.y + TILE * 0.4);
-    const node = { k, tx, ty, x: p.x, y: p.y + TILE * 0.4, img, hp: d.hp, max: d.hp, r: d.r * TILE, dead: false, regrow: 0, saved };
+    const tex = k === 'tree' ? TREE_KINDS[saved?.v || 0] : k + '0';
+    const img = this.add.image(p.x, p.y + TILE * 0.4, tex).setScale(S).setOrigin(0.5, 1).setDepth(p.y + TILE * 0.4);
+    const node = { k, tx, ty, x: p.x, y: p.y + TILE * 0.4, img, hp: d.hp, max: d.hp, r: d.r * TILE, dead: false, gone: 0, saved };
     this.res.push(node); return node;
   }
 
@@ -270,11 +259,7 @@ export class GameScene extends Phaser.Scene {
         if (foe.hp <= 0) this.killMonster(foe);
       }
     } else if (this.hitCD <= 0) this.gatherTick();
-    for (const r of this.res) if (r.dead) {
-      r.regrow -= dt;
-      if (r.saved) r.saved.regrow = Math.max(0, r.regrow);
-      if (r.regrow <= 0 && Math.hypot(r.x - p.x, r.y - p.y) > TILE * 1.5) { r.dead = false; if (r.saved) r.saved.dead = false; r.hp = r.max; r.img.setTexture(r.k + '0').setAlpha(0); this.tweens.add({ targets: r.img, alpha: 1, duration: 600 }); }
-    }
+    this.resourceTick(dt);
     for (const q of this.pickups) if (!q.dead && Math.hypot(q.x - p.x, q.y - p.y) < TILE * 0.8) this.collect(q);
     this.pickups = this.pickups.filter(q => !q.dead);
 
@@ -310,7 +295,6 @@ export class GameScene extends Phaser.Scene {
     this.updatePrompt();
     if ((this.saveT += dt) >= CONFIG.autosaveEvery) { this.saveT = 0; this.save(); }
     this.audio.setMode(ph.name); this.audio.tick();
-    if (this.plotPreview) this.plotPreview.g.setAlpha(0.55 + Math.sin(st.time * 6) * 0.25);
     if ((this.hudT = (this.hudT || 0) + dt) > 0.2) { this.hudT = 0; updateHud(st, this.stats, ph); }
   }
 
@@ -335,36 +319,68 @@ export class GameScene extends Phaser.Scene {
     banner(STRUCTURES[id].ad + ' kuruldu!', '#ffe08a'); this.save();
   }
 
-  // ---------- toprak satın alma ----------
-  nearShore() { const p = this.player; return coastCandidates(this.land, p.x / TILE, (p.y - TILE * 0.2) / TILE, 1.6)[0] || null; }
+  // ---------- kaynakların yeniden çıkması ----------
+  // Kırılan kaynağın kütüğü 30 sn sonra kaybolur; her 40 sn'de sınırın altındaysa başka bir yerde yenisi çıkar.
+  resourceTick(dt) {
+    const st = this.state;
+    for (const r of this.res) if (r.dead && (r.gone -= dt) <= 0) {
+      r.removed = true; this.tweens.add({ targets: r.img, alpha: 0, duration: 500, onComplete: () => r.img.destroy() });
+    }
+    if (this.res.some(r => r.removed)) { this.res = this.res.filter(r => !r.removed); st.resNodes = this.res.map(r => r.saved); }
+    for (const r of this.res) if (r.dead && r.saved) r.saved.gone = r.gone;
+    if ((this.respawnT -= dt) > 0) return;
+    this.respawnT = 40;
+    if (this.res.filter(r => !r.dead).length >= RESOURCE_CAP(st.parcels.length)) return;
+    const avoid = this.obstacles().map(o => ({ x: o.x, y: o.y, r: o.r + TILE }));
+    const t = pickRespawn(this.land, st.resNodes, avoid, this.player, this.rng, TILE); if (!t) return;
+    const k = chooseKind(this.rng), n = k === 'tree' ? { k, tx: t.tx, ty: t.ty, v: Math.floor(this.rng() * TREE_KINDS.length) } : { k, tx: t.tx, ty: t.ty };
+    st.resNodes.push(n); const node = this.addRes(n.k, n.tx, n.ty, n);
+    node.img.setAlpha(0); this.tweens.add({ targets: node.img, alpha: 1, duration: 1200 });
+  }
+
+  // ---------- parsel satın alma ----------
+  ghostList() { return buyableParcels(this.state.parcels).map(q => ({ ...q, price: parcelPrice(q.px, q.py, this.state.purchases) })); }
+  refreshGhosts() { this.ghosts = this.ghostList(); this.world.drawGhosts(this.ghosts, this.plotPreview); }
+  // Oyuncunun 1,5 kare yakınındaki deniz karesi alınabilir bir parsele aitse o parsel.
+  nearParcel() {
+    if (this.rising) return null;
+    const p = this.player, cx = p.x / TILE, cy = (p.y - TILE * 0.2) / TILE;
+    let best = null;
+    for (let ty = Math.floor(cy - 2); ty <= cy + 2; ty++) for (let tx = Math.floor(cx - 2); tx <= cx + 2; tx++) {
+      if (this.land.cells[ty * this.land.w + tx] !== 0) continue;
+      const d = Math.hypot(tx + 0.5 - cx, ty + 0.5 - cy); if (d > 1.6 || (best && best.d <= d)) continue;
+      const { px, py } = parcelAt(tx, ty), g = this.ghosts.find(q => q.px === px && q.py === py);
+      if (g) best = { ...g, d };
+    }
+    return best;
+  }
   updatePrompt() {
     const el = document.getElementById('prompt'); let txt = '';
-    if (this.plotPreview) txt = `<b>E</b>: onayla (${plotCost(this.state.purchases).gem} gök taşı) · <b>Esc</b>: vazgeç`;
-    else if (!this.paused && this.nearShore()) txt = `<b>E</b>: Denizden toprak yükselt (${plotCost(this.state.purchases).gem} gök taşı, sende ${this.state.inv.gem})`;
+    const gold = this.state.inv.altin || 0;
+    if (this.plotPreview) txt = `<b>E</b>: onayla (${this.plotPreview.price} altın) · <b>Esc</b>: vazgeç`;
+    else if (!this.paused && !this.placer?.active) { const q = this.nearParcel(); if (q) txt = `<b>E</b>: Toprak yükselt (${q.price} altın, sende ${gold})`; }
     el.hidden = !txt; if (txt && el.innerHTML !== txt) el.innerHTML = txt;
   }
   landAction() {
     if (this.plotPreview) return this.confirmPlot();
-    const c = this.nearShore(); if (!c) return;
-    const st = this.state, rng = makeRng(st.seed + st.purchases * 7919);
-    const tiles = generatePlot(this.land, c.tx, c.ty, plotSize(st.purchases), rng);
-    const g = this.add.graphics().setDepth(-40);
-    g.fillStyle(0xe8cf8e, 0.35); g.lineStyle(2, 0xfff6e0, 0.9);
-    for (const t of tiles) { g.fillRect(t.tx * TILE, t.ty * TILE, TILE, TILE); g.strokeRect(t.tx * TILE + 2, t.ty * TILE + 2, TILE - 4, TILE - 4); }
-    this.plotPreview = { tiles, g, rng };
+    const q = this.nearParcel(); if (!q) return;
+    this.plotPreview = { px: q.px, py: q.py, price: q.price }; this.world.drawGhosts(this.ghosts, this.plotPreview);
   }
-  cancelPlot() { this.plotPreview?.g.destroy(); this.plotPreview = null; }
+  cancelPlot() { this.plotPreview = null; this.world.drawGhosts(this.ghosts || [], null); }
   confirmPlot() {
-    const st = this.state, cost = plotCost(st.purchases).gem, pv = this.plotPreview;
-    if (st.inv.gem < cost) { banner(`${cost} gök taşı gerekli (sende ${st.inv.gem})`, '#6fd3ff'); return; }
-    st.inv.gem -= cost; st.purchases++; this.cancelPlot(); this.flags.bought = true; this.sfx('rise');
+    const st = this.state, pv = this.plotPreview;
+    if ((st.inv.altin || 0) < pv.price) { banner(`${pv.price} altın gerekli (sende ${st.inv.altin || 0})`, '#ffcf4a'); return; }
+    st.inv.altin -= pv.price; st.purchases++; st.parcels.push(key(pv.px, pv.py)); this.plotPreview = null; this.flags.bought = true; this.sfx('rise');
+    this.rising = true; this.ghosts = this.ghosts.filter(q => q.px !== pv.px || q.py !== pv.py); this.world.drawGhosts(this.ghosts, null);
     banner('Toprak denizden yükseliyor!', '#c8f2ff');
-    this.world.risePlot(pv.tiles, () => { this.populatePlot(pv.tiles, pv.rng); this.save?.(); });
+    this.world.riseParcel(pv, buildLand(st.parcels, START_SEED), () => {
+      this.rising = false; this.populateParcel(pv); this.refreshGhosts(); this.save();
+    });
   }
-  populatePlot(tiles, rng) {
-    const p = this.player;
-    const away = (tx, ty) => { const w = tileToWorld(tx, ty); return Math.hypot(w.x - p.x, w.y - p.y) >= TILE * 1.2; };
-    choosePlotContent(this.land, tiles, this.state.resNodes, rng, this.state.purchases, away).forEach((n, i) => {
+  populateParcel(pv) {
+    const p = this.player, rng = makeRng(this.state.seed + this.state.purchases * 7919);
+    parcelNodes(this.land, pv, this.state.resNodes, rng, this.state.purchases).forEach((n, i) => {
+      const w = tileToWorld(n.tx, n.ty); if (Math.hypot(w.x - p.x, w.y - p.y) < TILE * 1.2) return;
       this.state.resNodes.push(n); const node = this.addRes(n.k, n.tx, n.ty, n);
       node.img.setAlpha(0); this.tweens.add({ targets: node.img, alpha: 1, duration: 500, delay: i * 60 });
     });
@@ -373,17 +389,21 @@ export class GameScene extends Phaser.Scene {
 
   gatherTick() {
     const p = this.player, st = this.state;
-    const r = this.res.filter(o => !o.dead).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
-    if (!r || Math.hypot(r.x - p.x, r.y - p.y) > TILE * 1.25) return;
+    const near = this.res.filter(o => !o.dead && Math.hypot(o.x - p.x, o.y - p.y) <= TILE * 1.25).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
+    const r = near.find(o => canMine(o.k, st.tools).ok);
+    if (!r) {
+      if (near.length) { this.hitCD = 1; const t = this.time.now; if (t - (this.mineWarnT || -1e9) > 3000) { this.mineWarnT = t; banner(`Daha iyi kazma gerekli: ${canMine(near[0].k, st.tools).need}`, '#f0a060'); } }
+      return;
+    }
     const def = RES_DEF[r.k];
     this.hitCD = 0.42 / (this.stats.gatherSpeed * toolPower(st, def.tool));
-    r.hp--; this.sfx(r.k === 'tree' ? 'chop' : 'mine'); this.gathered = true;
+    r.hp -= hitDamage(r.k, st.tools, r.hp); this.sfx(r.k === 'tree' ? 'chop' : 'mine'); this.gathered = true;
     this.tweens.add({ targets: r.img, x: r.x + (Math.random() < 0.5 ? -1 : 1) * S * 2, duration: 50, yoyo: true });
     this.fx.burst(r.x, r.y - TILE * (r.k === 'tree' ? 0.8 : 0.4), { tree: 0x5bb04a, crystal: 0x6fd3ff, copper: 0xf0a060, rock: 0xb8b8c6 }[r.k], 4);
     if (r.hp > 0) return;
-    r.dead = true; r.regrow = 45; r.img.setTexture(def.dead + '0'); if (r.saved) { r.saved.dead = true; r.saved.regrow = 45; }
+    r.dead = true; r.gone = 30; r.img.setTexture(def.dead + '0'); if (r.saved) { r.saved.dead = true; r.saved.gone = 30; }
     const extra = n => n + (this.rng() < this.stats.extraYield % 1 ? 1 : 0) + Math.floor(this.stats.extraYield);
-    if (r.k === 'tree') { this.give('odun', extra(3), r.x, r.y); if (this.rng() < 0.08 + this.stats.gemChance) this.give('gem', 1, r.x, r.y); if (this.rng() < 0.3) this.give('lif', 1, r.x, r.y); }
+    if (r.k === 'tree') { this.give('odun', extra(3), r.x, r.y); if (this.rng() < 0.02 + this.stats.gemChance) this.give('gem', 1, r.x, r.y); if (this.rng() < 0.3) this.give('lif', 1, r.x, r.y); }
     if (r.k === 'rock') this.give('tas', extra(2), r.x, r.y);
     if (r.k === 'crystal') { this.give('gem', 2 + (this.rng() < 0.5 ? 1 : 0), r.x, r.y); this.give('tas', 1, r.x, r.y); }
     if (r.k === 'copper') { this.give('bakir', extra(2), r.x, r.y); this.give('tas', 1, r.x, r.y); }
