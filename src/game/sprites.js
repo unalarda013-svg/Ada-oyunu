@@ -26,6 +26,7 @@ const BASE_SPR = {
     '.kkkkkkkkkk.','kBBBBBBBBBBk','kBbbbbbbbbBk','kyyyyyyyyyyk','kBBBByyBBBBk','kbbbbyybbbbk','kBBBBBBBBBBk','kbbbbbbbbbbk','.kkkkkkkkkk.']]},
   odun:{pal:{w:'#6b4325',W:'#a86a38',y:'#e0b070'},frames:[['..........','...wwwww..','.wWWWWWWw.','wyyWWWWWWw','wyyWWWWWWw','.wWWWWWWw.','..wwwwww..','..........']]},
   tas:{pal:{k:'#4e4e5c',K:'#9a9aa8',L:'#d0d0de'},frames:[['..........','...kkkk...','..kKKLKk..','.kKKLLKKk.','.kKKKKKKk.','.kkKKKKkk.','..kkkkkk..','..........']]},
+  altin:{pal:{k:'#6a3a08',y:'#ffcf4a',Y:'#ffe9a0',o:'#e0a020'},frames:[['...kkkk...','..kyyyyk..','.kyYyyyok.','.kyYyyyok.','.kyyyyyok.','.kyyyyook.','..kooook..','...kkkk...']]},
   gem:{pal:{c:'#2f8ad0',C:'#6fd3ff',W:'#e8fbff'},frames:[['....cc....','...cCWc...','..cCWCCc..','.cCCCCCCc.','..cCCCCc..','...cCCc...','....cc....']]},
 };
 

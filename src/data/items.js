@@ -1,7 +1,7 @@
 // Kaynaklar, alet seviyeleri, tarifler.
 export const RESOURCES = {
   odun: { ad: 'Odun' }, tas: { ad: 'Taş' }, bakir: { ad: 'Bakır cevheri' }, gem: { ad: 'Gök taşı' },
-  lif: { ad: 'Lif' }, bakir_kulce: { ad: 'Bakır külçe' },
+  lif: { ad: 'Lif' }, bakir_kulce: { ad: 'Bakır külçe' }, altin: { ad: 'Altın' },
 };
 const TIER_NAMES = ['Tahta', 'Taş', 'Bakır', 'Demir'];
 const POWERS = [1, 1.6, 2.4, 3.4];

@@ -5,6 +5,6 @@ export const CONFIG = {
   startTime: fast ? 30 : 300, // ilk gece erken gelsin
   intro: !(typeof location !== 'undefined' && new URLSearchParams(location.search).has('girisyok')), // test için girişi atla
   saveKey: 'ada-oyunu-save',
-  saveVersion: 2,
+  saveVersion: 3,
   autosaveEvery: 15,
 };

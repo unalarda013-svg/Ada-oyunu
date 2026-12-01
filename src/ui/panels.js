@@ -12,9 +12,9 @@ const REASON = { malzeme: 'Malzeme yetmiyor', kilitli: 'Kilitli (sonraki sürüm
 const REQ_NAME = { tezgah: 'Tezgâh', firin: 'Fırın' };
 const NEED_TXT = { yapi: { tezgah: 'Önce tezgâh kur', firin: 'Önce fırın kur' }, uzak: { tezgah: 'Tezgâha yaklaş', firin: 'Fırına yaklaş' } };
 const STAT_TXT = { damage: 'hasar', armor: 'zırh', maxHp: 'can', chestChance: 'sandık şansı', gatherSpeed: 'toplama hızı', moveSpeed: 'hız', lightRadius: 'ışık' };
-const RES_ICON = { odun: 'odun', tas: 'tas', gem: 'gem', bakir: 'bakir', lif: 'lif', bakir_kulce: 'bakir_kulce', demir_kulce: 'tas', mesale: 'mesale_ic' };
+const RES_ICON = { odun: 'odun', tas: 'tas', gem: 'gem', bakir: 'bakir', lif: 'lif', bakir_kulce: 'bakir_kulce', demir_kulce: 'tas', mesale: 'mesale_ic', altin: 'altin' };
 const RES_AD = { ...Object.fromEntries(Object.entries(RESOURCES).map(([k, v]) => [k, v.ad])), mesale: 'Meşale' };
-const SELL = { c: 1, r: 3, e: 8, l: 20 };
+const SELL = { c: 3, r: 9, e: 24, l: 60 };
 const fmtStat = (k, v) => `+${['chestChance', 'gatherSpeed', 'lightRadius'].includes(k) ? Math.round(v * 100) + '%' : Math.round(v * 10) / 10} ${STAT_TXT[k] || k}`;
 
 function recipeIcon(r) {
@@ -63,7 +63,7 @@ export class Panels {
     });
     while (cells.length < BAG_SIZE) cells.push('<div class="cell"></div>');
     const sel = s.bag.find(x => x.id === this.sel);
-    const detail = sel ? `<span class="r-${sel.rarity}">${esc(sel.ad)}</span> · ${RARITY[sel.rarity].ad} ${SLOT_NAMES[sel.slot].toLowerCase()} · ${stats(sel)} · satış: +${SELL[sel.rarity]} gök taşı`
+    const detail = sel ? `<span class="r-${sel.rarity}">${esc(sel.ad)}</span> · ${RARITY[sel.rarity].ad} ${SLOT_NAMES[sel.slot].toLowerCase()} · ${stats(sel)} · satış: +${SELL[sel.rarity]} altın`
       : '<span class="stat">Eşyaya tıkla: kuşan. "Sat" ile sat. Kuşanılan eşyaya tıkla: çıkar.</span>';
     return `<h2>Envanter <small>${bagCells(s).length}/${BAG_SIZE} · Esc: kapat</small></h2>
       <div class="bagwrap"><div class="eqp">${slots}<div class="power">Hasar ${Math.round(st.damage)} · Zırh ${Math.round(st.armor)} · Can ${Math.round(st.maxHp)}</div></div>
@@ -107,7 +107,7 @@ export class Panels {
     if (a === 'learn') { if (learn(s, v)) { sc.refreshStats(); sc.sfx('level'); } }
     if (a === 'equip') { if (equipItem(s, v)) { this.sel = null; sc.refreshStats(); sc.sfx('craft'); } }
     if (a === 'unequip') { if (unequip(s, v)) sc.refreshStats(); }
-    if (a === 'sell') { const i = s.bag.findIndex(x => x.id === v); if (i >= 0) { s.inv.gem += SELL[s.bag[i].rarity]; s.bag.splice(i, 1); this.sel = null; sc.sfx('pickup'); } }
+    if (a === 'sell') { const i = s.bag.findIndex(x => x.id === v); if (i >= 0) { s.inv.altin = (s.inv.altin || 0) + SELL[s.bag[i].rarity]; s.bag.splice(i, 1); this.sel = null; sc.sfx('pickup'); } }
     if (a === 'build') { this.close(); return sc.startStructure(v); }
     if (a === 'tab') this.tab = v;
     if (a === 'mute') sc.audio.toggle();

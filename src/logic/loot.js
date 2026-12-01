@@ -25,18 +25,20 @@ function chestType(stats, rng) {
 // Canavar ganimeti: her canavardan düşmez. nightLevel ile ekipman seviyesi büyür.
 export function rollMonsterDrop(monsterId, stats, rng, nightLevel) {
   const dm = MONSTERS[monsterId].dropMult, x = rng();
-  const pEquip = 0.015 * dm, pChest = (0.06 + stats.chestChance) * dm, pGem = (0.12 + stats.gemChance) * dm, pRes = 0.35 * dm;
+  const pEquip = 0.015 * dm, pChest = (0.06 + stats.chestChance) * dm, pGold = 0.45 * dm, pGem = (0.02 + stats.gemChance) * dm, pRes = 0.12 * dm;
   if (x < pEquip) return { kind: 'equip', item: makeEquipment(pick(SLOTS, rng), rollRarity(rng, stats.rarityLuck), 1 + nightLevel, rng) };
   if (x < pEquip + pChest) return { kind: 'chest', chest: chestType(stats, rng) };
-  if (x < pEquip + pChest + pGem) return { kind: 'res', res: 'gem', n: 1 };
-  if (x < pEquip + pChest + pGem + pRes) return { kind: 'res', res: pick(['odun', 'tas', 'lif'], rng), n: 1 + Math.floor(rng() * 2) };
+  if (x < pEquip + pChest + pGold) return { kind: 'res', res: 'altin', n: 1 + Math.floor(rng() * 3) };
+  if (x < pEquip + pChest + pGold + pGem) return { kind: 'res', res: 'gem', n: 1 };
+  if (x < pEquip + pChest + pGold + pGem + pRes) return { kind: 'res', res: pick(['odun', 'tas', 'lif'], rng), n: 1 + Math.floor(rng() * 2) };
   return { kind: 'none' };
 }
 export function rollChest(type, stats, rng, level = 1) {
   const out = [], res = () => ({ kind: 'res', res: pick(['odun', 'tas', 'lif', 'bakir'], rng), n: 2 + Math.floor(rng() * 3) });
   const equip = min => ({ kind: 'equip', item: makeEquipment(pick(SLOTS, rng), rollRarity(rng, stats.rarityLuck, min), level, rng) });
-  if (type === 'tahta') { for (let i = 0, n = 2 + Math.floor(rng() * 2); i < n; i++) out.push(res()); if (rng() < 0.25) out.push(equip('c')); }
-  if (type === 'demir') { for (let i = 0, n = 3 + Math.floor(rng() * 2); i < n; i++) out.push(res()); out.push({ kind: 'res', res: 'gem', n: 1 + Math.floor(rng() * 3) }); if (rng() < 0.6) out.push(equip('c')); }
-  if (type === 'altin') { out.push({ kind: 'res', res: 'gem', n: 4 }); out.push(equip('r')); }
+  const gold = (lo, hi) => out.push({ kind: 'res', res: 'altin', n: lo + Math.floor(rng() * (hi - lo + 1)) });
+  if (type === 'tahta') { gold(5, 10); for (let i = 0, n = 2 + Math.floor(rng() * 2); i < n; i++) out.push(res()); if (rng() < 0.25) out.push(equip('c')); }
+  if (type === 'demir') { for (let i = 0, n = 3 + Math.floor(rng() * 2); i < n; i++) out.push(res()); gold(15, 25); out.push({ kind: 'res', res: 'gem', n: 1 }); if (rng() < 0.6) out.push(equip('c')); }
+  if (type === 'altin') { gold(40, 60); out.push(equip('r')); }
   return out;
 }
