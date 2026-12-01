@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRng } from '../src/logic/rng.js';
-import { createLand } from '../src/logic/land.js';
+import { buildLand } from '../src/logic/parcels.js';
 import { pickSpawnPoint, monsterTypeFor } from '../src/logic/spawn.js';
 const T = 48;
-const land = createLand(makeRng(20261129));
-const player = { x: 48.5 * T, y: 36.5 * T };
+const land = buildLand([], 20261129);
+const player = { x: 82.5 * T, y: 62.5 * T };
 test('all land lit gives null', () => { const lights = [{ x: player.x, y: player.y, r: T * 40 }]; assert.equal(pickSpawnPoint(land, lights, player, makeRng(1), T), null); });
 test('dark land gives point on land, away from player and outside lights', () => {
   const lights = [{ x: player.x, y: player.y, r: T * 3 }];
