@@ -107,3 +107,10 @@ Kullanıcı "bunun gibi düzenli bir oyun, biraz farklı ama düzenli" istiyor. 
 - **Alet ustalığı**: kullandıkça balta/kazma/kılıç ustalığı artar (hız, fazladan düşme). **Evet.**
 - **Hazine haritası** (şişeden çıkan X işaretli harita): kullanıcı "biraz saçma geldi, düşünülmesi gerek". **Şimdilik yok**, ileride farklı biçimde düşünülebilir.
 - Kullanıcı 3a'yı denedi: "giriş animasyonu güzel olmuş". Girişteki karakter yeni karakterle (3c) güzelleşecek. Örnek karakter görseli: `docs/ornek-karakter-2.png` (iri kafa, kalın çizgi, kılıcı çapraz tutuyor, hafif gölgelendirme). 3b'ye geçildi.
+
+## Sürüm 3b bitti (2026-12-01)
+- Plan: `docs/superpowers/plans/2026-12-01-surum-3b.md`. Önizleme (aynı link, sürüm 2): https://claude.ai/artifact/NsSeQ7KC7nmLAtF4a5AQ4o
+- Kare parseller (4x4, yuvarlak köşe), fiyatlı hayalet parseller, altın (başlangıç 15), göl/kaya/orman engelleri, uzakta sönük fener adası, karışık Kenney ağaçları, yeni taş/bakır çizimi, bakır için taş kazma, seyrek + başka yerde yeniden çıkan kaynaklar, alt ikon şeridi, mini harita, kayıt sürüm 3 (sürüm 2 kaydı: dünya sıfırlanır, ilerleme korunur).
+- Testler: `npm test` (98) + bütün `e2e/*.mjs` (s3b dahil) geçti. Bağımsız inceleme: kritik yok; 1 önemli düzeltildi (öğretici metni).
+- Ertelenen küçükler: yeniden çıkan kaynak ekranda belirebilir (5 kare); sürüm 2'deki gök taşı birikimi altına çevrilmiyor (kullanıcıya soruldu); istasyon yanındaki bakırda uyarı tekrarı; onaydan sonra uzaktan satın alma; yükselme sırasında yenilenirse parsel kaynaksız; GameScene'de küçük fazlalıklar.
+- Sıradaki: kullanıcı 3b'yi denesin → 3c (karakter, canavarlar, savaş, tüccar).
